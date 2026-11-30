@@ -4,6 +4,7 @@ const cpp_sources = &.{
     "src/API_Config.cpp",
     "src/API_ITURP_452_18.cpp",
     "src/API_ITURP_453_14.cpp",
+    "src/API_ITURP_618_14.cpp",
     "src/API_ITURP_676_13.cpp",
     "src/API_ITURP_835_6.cpp",
     "src/API_ITURP_835_7.cpp",
@@ -21,6 +22,7 @@ const cpp_sources = &.{
     "src/DigitalMap.cpp",
     "src/ITURP_452_18.cpp",
     "src/ITURP_453_14.cpp",
+    "src/ITURP_618_14.cpp",
     "src/ITURP_676_13.cpp",
     "src/ITURP_835_6.cpp",
     "src/ITURP_835_7.cpp",
@@ -37,6 +39,7 @@ const cpp_sources = &.{
     "src/ITURP_2108_1.cpp",
     "src/ITURP_2109_2.cpp",
     "src/ITURP_2145_0.cpp",
+    "src/bivariatenormal.cpp"
 };
 
 const cpp_flags = &.{

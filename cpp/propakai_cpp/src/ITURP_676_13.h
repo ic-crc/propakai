@@ -9,6 +9,7 @@
 #pragma once
 #include <utility> // for std::pair
 #include <tuple>
+#include <limits>
 #include "ITURP_835_6.h"
 #include "DigitalMap.h"
 

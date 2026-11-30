@@ -1,4 +1,4 @@
-﻿We gratefully ackowledge that the source code for the ITU-R P.528-5 and ITU-R
+﻿We gratefully acknowledge that the source code for the ITU-R P.528-5 and ITU-R
 P.368-10 models was developped by the US National Telecommunications and
 Information Administration (NTIA).
 
@@ -54,7 +54,7 @@ software]. https://github.com/NTIA/LFMF
 
 -------------------------------------------------------------------------------
 
-We gratefully ackowledge that the ITU-R P.368 validation data file
+We gratefully acknowledge that the ITU-R P.368 validation data file
 'ValidationExampleLFMFSmoothEarth.csv' was obtained from Dr. Ivica Stevanovic
 under the following license:
 
@@ -77,6 +77,49 @@ under the following license:
 
 Stevanovic, I. MATLAB/Octave Implementation of LFMFSmoothEarth (Version 1.0)
 [Computer software]. https://github.com/eeveetza/LFMFSmoothEarth
+
+-------------------------------------------------------------------------------
+
+We gratefully acknowledge that the bivariate cumulative normal distribution
+implementation in bivariatenormal.cpp/.hpp contains selected source code from
+the QuantLib library.
+
+    Copyright (C) 2002, 2003 Ferdinando Ametrano
+    Copyright (C) 2000, 2001, 2002, 2003 RiskMap srl
+    Copyright (C) 2003 StatPro Italia srl
+    Copyright (C) 2005 Klaus Spanderen
+    Copyright (C) 2005 Gary Kennedy
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions are met:
+
+        Redistributions of source code must retain the above copyright notice,
+        this list of conditions and the following disclaimer.
+
+        Redistributions in binary form must reproduce the above copyright
+        notice, this list of conditions and the following disclaimer in the
+        documentation and/or other materials provided with the distribution.
+
+        Neither the names of the copyright holders nor the names of the QuantLib
+        Group and its contributors may be used to endorse or promote products
+        derived from this software without specific prior written permission.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+    CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+    INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+    MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR
+    CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+    SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+    LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+    USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+    AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+    LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+    ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+    POSSIBILITY OF SUCH DAMAGE.
+
+https://www.quantlib.org/
+https://github.com/lballabio/quantlib
 
 -------------------------------------------------------------------------------
 
