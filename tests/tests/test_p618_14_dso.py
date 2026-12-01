@@ -20,6 +20,33 @@ import _test_utils as _tu
 
 class Test_P618_14_dso(unittest.TestCase):
 
+    def test_rain_attenuation(self):
+        xlsx_file = _tu.get_pathname(_tu.ValidationFile.CG_3M3J_13_VALEX_REV830)
+        df = pd.read_excel(xlsx_file, sheet_name='P.618-14 A_Rain', header=None)
+        lat_list = df.iloc[22:86, 2].to_list()
+        lon_list = df.iloc[22:86, 3].to_list()
+        hs_list = df.iloc[22:86, 5].to_list()
+        f_list = df.iloc[22:86, 6].to_list()
+        theta_list = df.iloc[22:86, 7].to_list()
+        tau_list = df.iloc[22:86, 8].to_list()
+        p_list = df.iloc[22:86, 9].to_list()
+        r001_list = df.iloc[22:86, 11].to_list()
+        Ap_list = df.iloc[22:86, 20].to_list()
+        for lat, lon, hs, f, theta, tau, p, r001, expected_Ap in zip(lat_list, lon_list, hs_list,
+                                        f_list, theta_list, tau_list, p_list, r001_list, Ap_list):
+            Ap = p618_14_dso.rain_attenuation(f, theta, p, lat, lon, tau, None, r001)
+            self.assertTrue(isclose(Ap, expected_Ap))
+            Ap = p618_14_dso.rain_attenuation(f, theta, p, lat, lon, tau, hs, r001)
+            self.assertTrue(isclose(Ap, expected_Ap))
+
+            # NOTE 1: The rainfall rate (R001) in the ITU Excel document is calculated using the
+            # method of Annex 1 from ITU-R P.837 (requires monthly data). When r001_mmh is set to
+            # None in rain_attenuation, it is computed using a bi-linear interpolation of pre-
+            # computed values in the R001.txt digital map.
+            Ap = p618_14_dso.rain_attenuation(f, theta, p, lat, lon, tau, hs, None)
+            self.assertTrue(isclose(Ap, expected_Ap, rel_tol=1e-3))
+
+
     def test_slant_path_rain_att_prob(self):
         xlsx_file = _tu.get_pathname(_tu.ValidationFile.CG_3M3J_13_VALEX_REV830)
         df = pd.read_excel(xlsx_file, sheet_name='P.618-14 PofA', header=None)
@@ -37,6 +64,46 @@ class Test_P618_14_dso(unittest.TestCase):
             prob = p618_14_dso.slant_path_non_zero_rain_attenuation_prob(lat, lon, theta, ls, None)
             self.assertTrue(isclose(prob, exprected_prob, rel_tol=1e-8))
 
+
+    def test_outage_prob_with_site_diversity(self):
+        xlsx_file = _tu.get_pathname(_tu.ValidationFile.CG_3M3J_13_VALEX_REV830)
+        df = pd.read_excel(xlsx_file, sheet_name='P.618-14 SD-JP', header=None)
+
+        # top left table (sites data)
+        lat_list = df.iloc[[20, 21, 23, 24], 3].to_list()
+        lon_list = df.iloc[[20, 21, 23, 24], 4].to_list()
+        hs_list  = df.iloc[[20, 21, 23, 24], 5].to_list()
+        p0_list = df.iloc[[20, 21, 23, 24], 6].to_list()
+        theta_list = df.iloc[[20, 21, 23, 24], 7].to_list()
+        tau_list = df.iloc[[20, 21, 23, 24], 8].to_list()
+
+        # bottom table
+        a1_list = df.iloc[42:54, 3].to_list()
+        a2_list = df.iloc[42:54, 4].to_list()
+        result_list = df.iloc[42:54, 15].to_list()
+        # hard-code a few things for simplicity
+        freq_list = [14.5, 14.5, 14.5, 18.0, 18.0, 18.0, 29.0, 29.0, 29.0, 29.0, 29.0, 29.0]
+        site1_index_list = [0,0,0,0,0,0,0,0,0,2,2,2] # [A,A,A,A,A,A,A,A,A,C,C,C]
+        site2_index_list = [1,1,1,1,1,1,1,1,1,3,3,3] # [B,B,B,B,B,B,B,B,B,D,D,D]
+
+        for a1, a2, expected_Pr_joint, f, s1_idx, s2_idx in zip(a1_list, a2_list, result_list,
+                                                freq_list, site1_index_list, site2_index_list):
+            Pr_joint = p618_14_dso.site_diversity_rain_attenuation_outage_prob(
+                a1, f, theta_list[s1_idx], lat_list[s1_idx], lon_list[s1_idx], tau_list[s1_idx],
+                a2, f, theta_list[s2_idx], lat_list[s2_idx], lon_list[s2_idx], tau_list[s2_idx],
+                p0_list[s1_idx], hs_list[s1_idx], None,
+                p0_list[s2_idx], hs_list[s2_idx], None
+            )
+            self.assertTrue(isclose(Pr_joint, expected_Pr_joint, rel_tol=1e-5))
+
+            # now test with getting p0 and hs from digital maps instead of the validation tables
+            Pr_joint = p618_14_dso.site_diversity_rain_attenuation_outage_prob(
+                a1, f, theta_list[s1_idx], lat_list[s1_idx], lon_list[s1_idx], tau_list[s1_idx],
+                a2, f, theta_list[s2_idx], lat_list[s2_idx], lon_list[s2_idx], tau_list[s2_idx],
+                None, None, None,
+                None, None, None
+            )
+            self.assertTrue(isclose(Pr_joint, expected_Pr_joint, rel_tol=1e-5))
 
 
 if __name__ == '__main__':

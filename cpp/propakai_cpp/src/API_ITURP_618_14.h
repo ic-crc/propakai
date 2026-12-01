@@ -20,7 +20,13 @@
 extern "C" {
 #endif
 
+PROPAKAI_API double P618_14_RainAttenuation(double f_GHz, double theta_deg, double p_percent, double lat, double lon, double tau_deg, double hs_km DEFARG(PROPAKAI_AUTO), double R001_mmh DEFARG(PROPAKAI_AUTO));
 PROPAKAI_API double P618_14_SlantPathNonZeroRainAttenuationProb(double lat, double lon, double theta_deg, double Ls_km, double P0Annual_percent DEFARG(PROPAKAI_AUTO));
+PROPAKAI_API double P618_14_SiteDiversityRainAttenuationOutageProb(
+	double a1_dB, double f1_GHz, double theta1_deg, double lat1, double lon1, double tau1_deg,
+	double a2_dB, double f2_GHz, double theta2_deg, double lat2, double lon2, double tau2_deg,
+	double Prain1_percent DEFARG(PROPAKAI_AUTO), double hs1_km DEFARG(PROPAKAI_AUTO), double R001_1_mmh DEFARG(PROPAKAI_AUTO),
+	double Prain2_percent DEFARG(PROPAKAI_AUTO), double hs2_km DEFARG(PROPAKAI_AUTO), double R001_2_mmh DEFARG(PROPAKAI_AUTO));
 
 #ifdef __cplusplus
 }

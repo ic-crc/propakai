@@ -16,9 +16,32 @@ public:
 	static constexpr double AUTO = std::numeric_limits<double>::quiet_NaN();
 
 	/**
-	 * @brief Computes P(A > 0) (%), the probability of non-zero rain attenuation on a given slant path.
+	 * @brief ITU-R P.618-14, Annex 1, Section 2.2.1.1.
+	 * 
+	 * Estimates the attenuation due to rain exceeded for p% of an average year (dB).
+	 * 
+	 * @param f_GHz Frequency of interest (GHz), with f_GHz <= 55.
+	 * @param theta_deg Elevation angle of the slant propagation path (degrees).
+	 * @param p_percent Time percentage, with 0.001 <= p_percent <= 5.
+	 * @param lat Latitude of the earth station (degrees), with -90 <= lat <= 90.
+	 * @param lon Longitude of the earth station (degrees), with -180 <= lon <= 180.
+	 * @param tau_deg Polarization tilt angle relative to the horizontal (degrees). Use 45 deg for
+	 *                circular polarization.
+	 * @param hs_km (Optional) Height above mean sea level of the earth station (km). When set to
+	 *              AUTO, the height is automatically obtained from Recommendation ITU-R P.1511-3. Default
+	 *              value is AUTO.
+	 * @param R001_mmh (Optional) Point rainfall rate for the location for 0.01% of an average
+	 *                 year (mm/h). When set to AUTO, the value is automatically obtained from Recommendation
+	 *                 ITU-R P.837-8 (bi-linear interpolation of pre-computed values in the R001.txt digital
+	 *                 map). Default value is AUTO.
+	 * @return Attenuation due to rain exceeded for p% of an average year, AR (dB).
+	 */
+	static double RainAttenuation(double f_GHz, double theta_deg, double p_percent, double lat, double lon, double tau_deg, double hs_km = AUTO, double R001_mmh = AUTO);
+
+	/**
+	 * @brief ITU-R P.618-14, Annex 1, Section 2.2.1.2.
 	 *
-	 * ITU-R P.618-14, Annex 1, Section 2.2.1.2.
+	 * Computes P(A > 0) (%), the probability of non-zero rain attenuation on a given slant path.
 	 *
 	 * @param lat              Latitude of the earth station (degrees), with -90 <= lat <= 90.
 	 * @param lon              Longitude of the earth station (degrees), with -180 <= lon <= 180.
@@ -34,8 +57,63 @@ public:
 	 */
 	static double SlantPathNonZeroRainAttenuationProb(double lat, double lon, double theta_deg, double Ls_km, double P0Annual_percent=AUTO);
 
+	/**
+	 * @brief ITU-R P.618-14, Annex 1, Section 2.2.4.1.
+	 *
+	 * Computes Pr(A1 >= a1, A2 >= a2), the joint probability (%) that the rain attenuation on the
+	 * path to the first site exceeds `a1_dB` and the rain attenuation on the path to the second site
+	 * simultaneously exceeds `a2_dB`.
+	 *
+	 * @param a1_dB First site rain attenuation threshold (dB), with a1_dB > 0.
+	 * @param f1_GHz First site frequency (GHz), with f1_GHz <= 55.
+	 * @param theta1_deg Elevation angle of the slant propagation path from the first site (degrees).
+	 * @param lat1 First site latitude (degrees), with -90 <= lat1 <= 90.
+	 * @param lon1 First site longitude (degrees), with -180 <= lon1 <= 180.
+	 * @param tau1_deg Polarization tilt angle relative to the horizontal at the first site (degrees).
+	 *     Use 0 for horizontal, 90 for vertical, and 45 for circular polarization.
+	 * @param a2_dB Second site rain attenuation threshold (dB), with a2_dB > 0.
+	 * @param f2_GHz Second site frequency (GHz), with f2_GHz <= 55.
+	 * @param theta2_deg Elevation angle of the slant propagation path from the second site (degrees).
+	 * @param lat2 Second site latitude (degrees), with -90 <= lat2 <= 90.
+	 * @param lon2 Second site longitude (degrees), with -180 <= lon2 <= 180.
+	 * @param tau2_deg Polarization tilt angle relative to the horizontal at the second site (degrees).
+	 *     Use 0 for horizontal, 90 for vertical, and 45 for circular polarization.
+	 * @param Prain1_percent (Optional) Annual probability of rain, P0, at the first site (%).
+	 *     When set to AUTO, it is automatically obtained from ITU-R P.837-8. Defaults to AUTO.
+	 * @param hs1_km (Optional) Height of the first site (earth station) above mean sea level (km).
+	 *     When set to AUTO, the topographic height is automatically obtained from ITU-R P.1511-3.
+	 *     Defaults to AUTO.
+	 * @param R001_1_mmh (Optional) Annual rainfall rate exceeded for 0.01% of an average year at the
+	 *     first site (mm/h). When set to AUTO, it is automatically obtained from ITU-R P.837-8.
+	 *     Defaults to AUTO.
+	 * @param Prain2_percent (Optional) Annual probability of rain, P0, at the second site (%).
+	 *     When set to AUTO, it is automatically obtained from ITU-R P.837-8. Defaults to AUTO.
+	 * @param hs2_km (Optional) Height of the second site (earth station) above mean sea level (km).
+	 *     When set to AUTO, the topographic height is automatically obtained from ITU-R P.1511-3.
+	 *     Defaults to AUTO.
+	 * @param R001_2_mmh (Optional) Annual rainfall rate exceeded for 0.01% of an average year at the
+	 *     second site (mm/h). When set to AUTO, it is automatically obtained from ITU-R P.837-8.
+	 *     Defaults to AUTO.
+	 *
+	 * @return Pr(A1 >= a1, A2 >= a2), the joint probability (%) that the rain attenuation on the
+	 *     path to the first site is greater than or equal to `a1_dB` and the rain attenuation on
+	 *     the path to the second site is greater than or equal to `a2_dB`.
+	 */
+	static double SiteDiversityRainAttenuationOutageProb(
+		double a1_dB, double f1_GHz, double theta1_deg, double lat1, double lon1, double tau1_deg,
+		double a2_dB, double f2_GHz, double theta2_deg, double lat2, double lon2, double tau2_deg,
+		double Prain1_percent=AUTO, double hs1_km=AUTO, double R001_1_mmh=AUTO,
+		double Prain2_percent=AUTO, double hs2_km=AUTO, double R001_2_mmh=AUTO);
+
 protected:
+	struct LogNormalParams {
+		double m; // mean
+		double sigma; // std dev
+	};
+
+	static double ComplementaryBivariateNormalDistribution(double x, double y, double rho);
 	static double CB(double P0Annual_percent, double theta_deg, double Ls_km);
+	static LogNormalParams FitRainAttenuation(double f_GHz, double theta_deg, double Prain_percent, double lat, double lon, double tau_deg, double hs_km, double R001_mmh);
 
 private:
 	// Prevent instantiation
