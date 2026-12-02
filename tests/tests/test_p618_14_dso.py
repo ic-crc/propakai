@@ -11,9 +11,11 @@ https://www.itu.int/en/ITU-R/study-groups/rsg3/rwp3m/Pages/digprod.aspx (Validat
 import sys
 from os.path import dirname, abspath
 from math import isclose
+from typing import cast
 import unittest
 import pandas as pd
 from propakai import p618_14_dso
+from propakai import p837_8_dso
 sys.path.insert(0, dirname(abspath(__file__)))
 import _test_utils as _tu
 
@@ -104,6 +106,116 @@ class Test_P618_14_dso(unittest.TestCase):
                 None, None, None
             )
             self.assertTrue(isclose(Pr_joint, expected_Pr_joint, rel_tol=1e-5))
+
+
+    def test_scintillation_fading(self):
+        xlsx_file = _tu.get_pathname(_tu.ValidationFile.CG_3M3J_13_VALEX_REV830)
+        df = pd.read_excel(xlsx_file, sheet_name='P.618-14 A_Scint', header=None)
+        lat_list = df.iloc[20:68, 2].to_list()
+        lon_list = df.iloc[20:68, 3].to_list()
+        f_list = df.iloc[20:68, 6].to_list()
+        theta_list = df.iloc[20:68, 7].to_list()
+        d_list = df.iloc[20:68, 8].to_list()
+        eta_list = df.iloc[20:68, 9].to_list()
+        p_list = df.iloc[20:68, 10].to_list()
+        As_list = df.iloc[20:68, 17].to_list()
+
+        for lat, lon, theta, d, f, eta, p, expected_As in zip(lat_list, lon_list, theta_list,
+                                                  d_list, f_list, eta_list, p_list, As_list):
+            As = p618_14_dso.scintillation_fading(f, theta, p, lat, lon, d, eta)
+            self.assertTrue(isclose(As, expected_As))
+
+
+    def test_total_atmospheric_attenuation_1(self):
+        xlsx_file = _tu.get_pathname(_tu.ValidationFile.CG_3M3J_13_VALEX_REV830)
+        df = pd.read_excel(xlsx_file, sheet_name='P.618-14 Att_Tot', header=None)
+        lat_list = df.iloc[25:73, 2].to_list()
+        lon_list = df.iloc[25:73, 3].to_list()
+        hs_list = df.iloc[25:73, 4].to_list()
+        f_list = df.iloc[25:73, 6].to_list()
+        theta_list = df.iloc[25:73, 7].to_list()
+        d_list = df.iloc[25:73, 8].to_list()
+        eta_list = df.iloc[25:73, 9].to_list()
+        tau_list = df.iloc[25:73, 10].to_list()
+        p_list = df.iloc[25:73, 11].to_list()
+        AG_list = df.iloc[25:73, 14].to_list()
+        AC_list = df.iloc[25:73, 15].to_list()
+        AR_list = df.iloc[25:73, 16].to_list()
+        AS_list = df.iloc[25:73, 17].to_list()
+        AT_list = df.iloc[25:73, 18].to_list()
+        for lat, lon, hs, f, theta, d, eta, tau, p, expect_AG, expect_AC, expect_AR, expect_AS, \
+            expect_AT in zip(lat_list, lon_list, hs_list, f_list, theta_list, d_list, eta_list,
+                             tau_list, p_list, AG_list, AC_list, AR_list, AS_list, AT_list):
+
+            computed_r001, _p0_annual = p837_8_dso.annual_rainfall_rate(0.01, lat, lon) # see NOTE 1
+            AR1 = p618_14_dso.rain_attenuation(f, theta, p, lat, lon, tau, None, computed_r001)
+            AR2 = p618_14_dso.rain_attenuation(f, theta, p, lat, lon, tau, hs, computed_r001)
+            self.assertTrue(isclose(AR1, expect_AR, rel_tol=1e-5))
+            self.assertTrue(isclose(AR2, expect_AR, rel_tol=1e-5))
+
+            AC = p618_14_dso.cloud_attenuation(f, theta, max(p,5),  lat, lon)
+            self.assertTrue(isclose(AC, expect_AC, rel_tol=1e-7))
+
+            AG1 = p618_14_dso.gaseous_attenuation(f, theta, max(p,5), lat, lon, None)
+            AG2 = p618_14_dso.gaseous_attenuation(f, theta, max(p,5), lat, lon, hs)
+            self.assertTrue(isclose(AG1, expect_AG))
+            self.assertTrue(isclose(AG2, expect_AG))
+
+            AS = p618_14_dso.scintillation_fading(f, theta, p, lat, lon, d, eta)
+            self.assertTrue(isclose(AS, expect_AS))
+
+            AT, AR, AC, AG, AS = p618_14_dso.total_atmospheric_attenuation(f, theta, p, lat, lon,
+                                                            tau, d, eta, hs, False, computed_r001)
+            self.assertTrue(isclose(AT, expect_AT, rel_tol=1e-5))
+            self.assertTrue(isclose(AR, expect_AR, rel_tol=1e-5))
+            self.assertTrue(isclose(AC, expect_AC, rel_tol=1e-7))
+            self.assertTrue(isclose(AG, expect_AG))
+            self.assertTrue(isclose(AS, expect_AS))
+
+
+    def test_total_atmospheric_attenuation_2(self):
+        xlsx_file = _tu.get_pathname(_tu.ValidationFile.CG_3M3J_13_VALEX_REV830)
+        df = pd.read_excel(xlsx_file, sheet_name='P.618-14 Att_Tot', header=None)
+        lat = cast(float, df.iloc[80, 2])
+        lon = cast(float, df.iloc[80, 3])
+        hs = cast(float, df.iloc[80, 4])
+        f = cast(float, df.iloc[80, 6])
+        theta = cast(float, df.iloc[80, 7])
+        d = cast(float, df.iloc[80, 8])
+        eta = cast(float, df.iloc[80, 9])
+        tau = cast(float, df.iloc[80, 10])
+        p_list = df.iloc[87:107, 2].to_list()
+        AS_list = df.iloc[87:107, 5].to_list()
+        AR_list = df.iloc[87:107, 6].to_list()
+        AC_list = df.iloc[87:107, 7].to_list()
+        AG_list = df.iloc[87:107, 8].to_list()
+        AT_list = df.iloc[87:107, 10].to_list()
+        for p, expect_AG, expect_AC, expect_AR, expect_AS, expect_AT in zip(p_list, AG_list,
+                                                        AC_list, AR_list, AS_list, AT_list):
+
+            # not specifying r001, will use digital map
+            AT, AR, AC, AG, AS = p618_14_dso.total_atmospheric_attenuation(f, theta, p, lat, lon,
+                                                                           tau, d, eta, hs)
+            self.assertTrue(isclose(AT, expect_AT, rel_tol=1e-3)) # increased error from digital map usage
+            self.assertTrue(isclose(AR, expect_AR, rel_tol=1e-3)) # increased error from digital map usage
+            self.assertTrue(isclose(AC, expect_AC, rel_tol=1e-7))
+            self.assertTrue(isclose(AG, expect_AG))
+            self.assertTrue(isclose(AS, expect_AS))
+
+
+    def test_hydrometeor_cross_pol_discrimination(self):
+        xlsx_file = _tu.get_pathname(_tu.ValidationFile.CG_3M3J_13_VALEX_REV830)
+        df = pd.read_excel(xlsx_file, sheet_name='P.618-14 XPD', header=None)
+        p_list = df.iloc[20:84, 6].to_list()
+        f_list = df.iloc[20:84, 7].to_list()
+        theta_list = df.iloc[20:84, 8].to_list()
+        tau_list = df.iloc[20:84, 9].to_list()
+        ap_list = df.iloc[20:84, 10].to_list()
+        xpd_list = df.iloc[20:84, 19].to_list()
+        for p, f, theta, tau, ap, expected_xpd in zip(p_list, f_list, theta_list, tau_list,
+                                                      ap_list, xpd_list):
+            xpd = p618_14_dso.hydrometeor_cross_pol_discrimination(f, theta, p, tau, ap)
+            self.assertTrue(isclose(xpd, expected_xpd))
 
 
 if __name__ == '__main__':

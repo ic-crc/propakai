@@ -8,12 +8,18 @@
 
 #include "ITURP_618_14.h"
 #include "bivariatenormal.hpp"
+#include "ITURP_453_14.h"
+#include "ITURP_676_13.h"
 #include "ITURP_837_8.h"
 #include "ITURP_838_3.h"
 #include "ITURP_839_4.h"
+#include "ITURP_840_9.h"
 #include "ITURP_1057_7.h"
 #include "ITURP_1511_3.h"
 #include <cmath>
+#include <algorithm>
+#include <tuple>
+#include <stdexcept>
 
 
 static constexpr double radians(double deg)
@@ -230,4 +236,145 @@ ITURP_618_14::LogNormalParams ITURP_618_14::FitRainAttenuation(double f_GHz, dou
 	result.m     = (sumY - (result.sigma * sumX)) / N;
 
 	return result;
+}
+
+double ITURP_618_14::ScintillationFading(double f_GHz, double theta_deg, double p_percent,
+                                         double lat, double lon, double d_m, double eta)
+{
+	const double Nwet = ITURP_453_14::MedianAnnualNWet(lat, lon);
+	const double sigma_ref = 3.6E-3 + (1E-4 * Nwet);
+	const double theta_rad = radians(theta_deg);
+	const double sin_theta = std::sin(theta_rad);
+	const double L = 2000.0 / (std::sqrt((sin_theta * sin_theta) + 2.35E-4) + sin_theta);
+	const double Deff = std::sqrt(eta) * d_m;
+	const double x = 1.22 * Deff * Deff * (f_GHz / L);
+
+	const double sqrt_arg = (3.86 * std::pow((x * x) + 1.0, 11.0 / 12.0) * 
+							std::sin((11.0 / 6.0) * std::atan2(1.0, x))) - 
+							(7.08 * std::pow(x, 5.0 / 6.0));
+	if (sqrt_arg < 0.0)
+		return 0.0;
+
+	const double g_x = std::sqrt(sqrt_arg);
+	const double sigma = sigma_ref * std::pow(f_GHz, 7.0 / 12.0) * g_x / std::pow(sin_theta, 1.2);
+	const double log_p = std::log10(p_percent);
+	const double ap = (-0.061 * log_p * log_p * log_p) + (0.072 * log_p * log_p) - (1.71 * log_p) + 3.0;
+	const double Ap = ap * sigma;
+
+	return Ap;
+}
+
+double ITURP_618_14::GaseousAttenuation(double f_GHz, double theta_deg, double p_percent,
+                                        double lat, double lon, double hs_km)
+{
+	double h_mamsl;
+	if (!std::isnan(hs_km))
+		h_mamsl = hs_km * 1000.0;
+	else
+		h_mamsl = AUTO;
+
+	// from Annex 2 of P.676-13, using annual statistics (-1)
+	const double AG = ITURP_676_13::SlantPathStatisticalGaseousAttenuation(
+		f_GHz, theta_deg, p_percent, lat, lon, -1, h_mamsl
+	);
+	return AG;
+}
+
+double ITURP_618_14::CloudAttenuation(double f_GHz, double theta_deg, double p_percent,
+                                      double lat, double lon)
+{
+	// using annual statistics (-1)
+	double AC = ITURP_840_9::SlantPathStatisticalCloudAttenuation(
+		f_GHz, theta_deg, p_percent, lat, lon, -1
+	);
+	return AC;
+}
+
+std::tuple<double, double, double, double, double> ITURP_618_14::TotalAtmosphericAttenuation(
+    double f_GHz, double theta_deg, double p_percent, double lat, double lon, double tau_deg, double d_m,
+    double eta, double hs_km, bool excludeScintillation, double R001_mmh)
+{
+	double AG = GaseousAttenuation(f_GHz, theta_deg, std::max(p_percent, 5.0), lat, lon, hs_km);
+	double AC = CloudAttenuation(f_GHz, theta_deg, std::max(p_percent, 5.0), lat, lon);
+
+	double AS;
+	if (!excludeScintillation)
+		AS = ScintillationFading(f_GHz, theta_deg, p_percent, lat, lon, d_m, eta);
+	else
+		AS = 0.0;
+
+	double AR;
+	double AT;
+	if (p_percent <= 5.0)
+	{
+		AR = RainAttenuation(f_GHz, theta_deg, p_percent, lat, lon, tau_deg, hs_km, R001_mmh);
+		AT = AG + std::sqrt(((AR + AC) * (AR + AC)) + (AS * AS));
+	}
+	else
+	{
+		AR = 0.0;
+		AT = AG + std::sqrt((AC * AC) + (AS * AS));
+	}
+
+	return {AT, AR, AC, AG, AS};
+}
+
+double ITURP_618_14::HydrometeorCrossPolDiscrimination(double f_GHz, double theta_deg, double p_percent,
+                                                       double tau_deg, double Ap_dB)
+{
+	// step 1
+	double Cf;
+	if (f_GHz >= 6.0 && f_GHz < 9.0)
+		Cf = 60.0 * std::log10(f_GHz) - 28.3;
+	else if (f_GHz >= 9.0 && f_GHz < 36.0)
+		Cf = 26.0 * std::log10(f_GHz) + 4.1;
+	else if (f_GHz >= 36.0 && f_GHz <= 55.0)
+		Cf = 35.9 * std::log10(f_GHz) - 11.3;
+	else
+		throw std::invalid_argument("f_GHz is out of range.");
+
+	// step 2
+	double V;
+	if (f_GHz >= 6.0 && f_GHz < 9.0)
+		V = 30.8 * std::pow(f_GHz, -0.21);
+	else if (f_GHz >= 9.0 && f_GHz < 20.0)
+		V = 12.8 * std::pow(f_GHz, 0.19);
+	else if (f_GHz >= 20.0 && f_GHz < 40.0)
+		V = 22.6;
+	else if (f_GHz >= 40.0 && f_GHz <= 55.0)
+		V = 13.0 * std::pow(f_GHz, 0.15);
+	else
+		throw std::invalid_argument("f_GHz is out of range.");
+	double CA = V * std::log10(Ap_dB);
+
+	// step 3
+	double Ctau = -10.0 * std::log10(1.0 - (0.484 * (1.0 + std::cos(radians(4.0 * tau_deg)))));
+
+	// step 4
+	double Ctheta = -40.0 * std::log10(std::cos(radians(theta_deg)));
+
+	// step 5
+	double sigma;
+	if (p_percent == 1.0)
+		sigma = 0.0;
+	else if (p_percent == 0.1)
+		sigma = 5.0;
+	else if (p_percent == 0.01)
+		sigma = 10.0;
+	else if (p_percent == 0.001)
+		sigma = 15.0;
+	else
+		throw std::invalid_argument("Unexpected value for p_percent.");
+	double Csigma = 0.0053 * sigma * sigma;
+
+	// step 6
+	double XPDrain = Cf - CA + Ctau + Ctheta + Csigma;
+
+	// step 7
+	double Cice = XPDrain * (0.3 + (0.1 * std::log10(p_percent))) / 2.0;
+
+	// step 8
+	double XPDp = XPDrain - Cice;
+
+	return XPDp;
 }

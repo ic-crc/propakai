@@ -38,3 +38,48 @@ PROPAKAI_API double P618_14_SiteDiversityRainAttenuationOutageProb(
 			Prain2_percent, hs2_km, R001_2_mmh);
 	});
 }
+
+PROPAKAI_API double P618_14_ScintillationFading(double f_GHz, double theta_deg, double p_percent, double lat, double lon, double d_m, double eta)
+{
+	return ExecuteSafely([&]() {
+		return ITURP_618_14::ScintillationFading(f_GHz, theta_deg, p_percent, lat, lon, d_m, eta);
+	});
+}
+
+PROPAKAI_API double P618_14_GaseousAttenuation(double f_GHz, double theta_deg, double p_percent, double lat, double lon, double hs_km)
+{
+	return ExecuteSafely([&]() {
+		return ITURP_618_14::GaseousAttenuation(f_GHz, theta_deg, p_percent, lat, lon, hs_km);
+	});
+}
+
+PROPAKAI_API double P618_14_CloudAttenuation(double f_GHz, double theta_deg, double p_percent, double lat, double lon)
+{
+	return ExecuteSafely([&]() {
+		return ITURP_618_14::CloudAttenuation(f_GHz, theta_deg, p_percent, lat, lon);
+	});
+}
+
+PROPAKAI_API double P618_14_TotalAtmosphericAttenuation(
+	double f_GHz, double theta_deg, double p_percent, double lat, double lon, double tau_deg, double d_m,
+	double eta, double hs_km, bool excludeScintillation, double R001_mmh,
+	double* outAR_dB, double* outAC_dB, double* outAG_dB, double* outAS_dB)
+{
+	return ExecuteSafely([&]() {
+		const auto [AT_dB, AR_dB, AC_dB, AG_dB, AS_dB] = ITURP_618_14::TotalAtmosphericAttenuation(
+			f_GHz, theta_deg, p_percent, lat, lon, tau_deg, d_m, eta, hs_km, excludeScintillation, R001_mmh
+		);
+		if (outAR_dB) *outAR_dB = AR_dB;
+		if (outAC_dB) *outAC_dB = AC_dB;
+		if (outAG_dB) *outAG_dB = AG_dB;
+		if (outAS_dB) *outAS_dB = AS_dB;
+		return AT_dB;
+	}, outAR_dB, outAC_dB, outAG_dB, outAS_dB);
+}
+
+PROPAKAI_API double P618_14_HydrometeorCrossPolDiscrimination(double f_GHz, double theta_deg, double p_percent, double tau_deg, double Ap_dB)
+{
+	return ExecuteSafely([&]() {
+		return ITURP_618_14::HydrometeorCrossPolDiscrimination(f_GHz, theta_deg, p_percent, tau_deg, Ap_dB);
+	});
+}

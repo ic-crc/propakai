@@ -72,20 +72,26 @@ inline void SetNaN(double* ptr) noexcept
 }
 
 // 1. Default version: defaults to returning NaN (double), 
-//    unless you pass something else like -1 (int) or false (bool).
-template <typename Func, typename FallbackType = double>
-FallbackType ExecuteSafely(Func&& calculation, FallbackType fallbackValue = NaN) noexcept 
+// Accepts 0 or more double* output pointers and sets them to NaN on failure
+template <typename Func, typename... OutPtrs>
+double ExecuteSafely(Func&& calculation, OutPtrs*... outPtrs) noexcept 
 {
+	auto resetOutputsToNaN = [&]() {
+		(SetNaN(outPtrs), ...); // C++17 fold expression
+	};
+
 	try {
 		return calculation();
 	}
 	catch (const std::exception& e) {
 		std::cerr << "[PropaKai (DSO) Error] " << e.what() << '\n';
-		return fallbackValue;
+		resetOutputsToNaN();
+		return NaN;
 	}
 	catch (...) {
 		std::cerr << "[PropaKai (DSO) Error] Unknown internal exception.\n";
-		return fallbackValue;
+		resetOutputsToNaN();
+		return NaN;
 	}
 }
 

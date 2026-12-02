@@ -8,6 +8,7 @@
 
 #pragma once
 #include <limits>
+#include <tuple>
 
 
 class ITURP_618_14
@@ -36,7 +37,7 @@ public:
 	 *                 map). Default value is AUTO.
 	 * @return Attenuation due to rain exceeded for p% of an average year, AR (dB).
 	 */
-	static double RainAttenuation(double f_GHz, double theta_deg, double p_percent, double lat, double lon, double tau_deg, double hs_km = AUTO, double R001_mmh = AUTO);
+	static double RainAttenuation(double f_GHz, double theta_deg, double p_percent, double lat, double lon, double tau_deg, double hs_km=AUTO, double R001_mmh=AUTO);
 
 	/**
 	 * @brief ITU-R P.618-14, Annex 1, Section 2.2.1.2.
@@ -104,6 +105,122 @@ public:
 		double a2_dB, double f2_GHz, double theta2_deg, double lat2, double lon2, double tau2_deg,
 		double Prain1_percent=AUTO, double hs1_km=AUTO, double R001_1_mmh=AUTO,
 		double Prain2_percent=AUTO, double hs2_km=AUTO, double R001_2_mmh=AUTO);
+
+	/**
+	 * @brief ITU-R P.618-14, Annex 1, Section 2.4.1.
+	 * 
+	 * Calculates the tropospheric scintillation fading, exceeded for p% of the time (dB).
+	 * 
+	 * @param f_GHz Frequency (GHz), with 4 <= f_GHz <= 55.
+	 * @param theta_deg Free-space elevation angle (degrees), with 5 <= theta_deg <= 90.
+	 * @param p_percent Time percentage, with 0.01 < p_percent <= 50.
+	 * @param lat Latitude (degrees), with -90 <= lat <= 90. Latitude and longitude values are
+	 *            utilized to obtain Nwet, the median value of the wet term of the surface refractivity
+	 *            exceeded for the average year, from the digital maps in Recommendation ITU-R P.453-14.
+	 * @param lon Longitude (degrees), with -180 <= lon <= 180.
+	 * @param d_m Physical diameter of the earth-station antenna (meters).
+	 * @param eta (Optional) Antenna efficiency; if unknown, 0.5 is a conservative estimate.
+	 *            Default value is 0.5.
+	 * @return Tropospheric scintillation fading, exceeded for p% of the time, AS (dB).
+	 */
+	static double ScintillationFading(double f_GHz, double theta_deg, double p_percent, double lat, double lon, double d_m, double eta=0.5);
+
+	/**
+	 * @brief ITU-R P.618-14, Annex 1, Section 2.5.
+	 * 
+	 * Gets the gaseous attenuation due to water vapour and oxygen for a fixed probability (dB), as
+	 * estimated by Recommendation ITU-R P.676-13.
+	 * 
+	 * @param f_GHz Frequency of interest (GHz), with 1 <= f_GHz <= 350.
+	 * @param theta_deg Elevation angle (degrees), with 5 <= theta_deg <= 90.
+	 * @param p_percent Exceedance probability (CCDF) of interest, in %, with 0.01 <= p_percent <= 99
+	 *                  for annual statistics and with 0.1 <= p_percent <= 99 for monthly statistics.
+	 * @param lat Latitude of the earth station (degrees), with -90 <= lat <= 90.
+	 * @param lon Longitude of the earth station (degrees), with -180 <= lon <= 180.
+	 * @param hs_km (Optional) Height above mean sea level of the earth station (km). When set to
+	 *              AUTO, the height is automatically obtained from Recommendation ITU-R P.1511-3. Default
+	 *              value is AUTO.
+	 * @return The gaseous attenuation due to water vapour and oxygen for a fixed
+	 *         probability, AG (dB).
+	 */
+	static double GaseousAttenuation(double f_GHz, double theta_deg, double p_percent, double lat, double lon, double hs_km=AUTO);
+
+	/**
+	 * @brief ITU-R P.618-14, Annex 1, Section 2.5.
+	 * 
+	 * Gets the attenuation due to clouds for a fixed probability (dB), as estimated by Recommendation
+	 * ITU-R P.840-9.
+	 * 
+	 * @param f_GHz Frequency of interest (GHz), with 1 <= f_GHz <= 200.
+	 * @param theta_deg Elevation angle (deg).
+	 * @param p_percent Exceedance probability (CCDF) of interest, in %, with 0.01 <= p_percent <= 99.
+	 * @param lat Latitude of the earth station (degrees), with -90 <= lat <= 90.
+	 * @param lon Longitude of the earth station (degrees), with -180 <= lon <= 180.
+	 * @return The attenuation due to clouds for a fixed probability, AC (dB).
+	 */
+	static double CloudAttenuation(double f_GHz, double theta_deg, double p_percent, double lat, double lon);
+
+	/**
+	 * @brief ITU-R P.618-14, Annex 1, Section 2.5.
+	 * 
+	 * Estimation of total attenuation due to multiple sources of simultaneously occurring atmospheric
+	 * attenuation (dB). Total attenuation represents the combined effect of rain, gas, clouds and
+	 * scintillation.
+	 * 
+	 * @param f_GHz Frequency (GHz), with 4 <= f_GHz <= 55.
+	 * @param theta_deg Free-space elevation angle (degrees), with 5 <= theta_deg <= 90.
+	 * @param p_percent Time percentage, with 0.01 < p_percent <= 50.
+	 * @param lat Latitude of the earth station (degrees), with -90 <= lat <= 90.
+	 * @param lon Longitude of the earth station (degrees), with -180 <= lon <= 180.
+	 * @param tau_deg Polarization tilt angle relative to the horizontal (degrees). Use 45 deg for
+	 *                circular polarization.
+	 * @param d_m Physical diameter of the earth-station antenna (meters).
+	 * @param eta (Optional) Antenna efficiency; if unknown, 0.5 is a conservative estimate.
+	 *            Default value is 0.5.
+	 * @param hs_km (Optional) Height above mean sea level of the earth station (km). When set to
+	 *              AUTO, the height is automatically obtained from Recommendation ITU-R P.1511-3. Default
+	 *              value is AUTO.
+	 * @param excludeScintillation (Optional) Whether to exclude tropospheric scintillation from
+	 *                             the total attenuation. Relevant in the context of sky noise temperature
+	 *                             calculation. When set to true, parameters d_m and eta are unused.
+	 *                             Default value is false.
+	 * @param R001_mmh (Optional) Point rainfall rate for the location for 0.01% of an average
+	 *                 year (mm/h). When set to AUTO, the value is automatically obtained from Recommendation
+	 *                 ITU-R P.837-8 (bi-linear interpolation of pre-computed values in the R001.txt digital
+	 *                 map). Default value is AUTO.
+	 * @return A tuple (AT, AR, AC, AG, AS) where:
+	 *         - AT: Estimation of total attenuation (dB) due to multiple sources of simultaneously
+	 *               occurring atmospheric attenuation (rain, gas, clouds and scintillation).
+	 *         - AR: Attenuation due to rain for a fixed probability (dB).
+	 *         - AC: Attenuation due to clouds for a fixed probability (dB), as estimated by
+	 *               Recommendation ITU-R P.840-9.
+	 *         - AG: Gaseous attenuation due to water vapour and oxygen for a fixed probability (dB),
+	 *               as estimated by Recommendation ITU-R P.676-13.
+	 *         - AS: Attenuation due to tropospheric scintillation for a fixed probability (dB).
+	 */
+	static std::tuple<double, double, double, double, double> TotalAtmosphericAttenuation(
+		double f_GHz, double theta_deg, double p_percent, double lat, double lon, double tau_deg, double d_m,
+		double eta=0.5, double hs_km=AUTO, bool excludeScintillation=false, double R001_mmh=AUTO);
+
+	/**
+	 * @brief ITU-R P.618-14, Annex 1, Section 4.1.
+	 * 
+	 * Gets the hydrometeor-induced cross-polarization discrimination (dB) not exceeded for p% of the
+	 * time.
+	 * 
+	 * @param f_GHz Frequency (GHz), with 6 <= f_GHz <= 55.
+	 * @param theta_deg Path elevation angle (degrees), with theta_deg <= 60.
+	 * @param p_percent Time percentage for which the cross-polarization discrimination is not
+	 *                  exceeded, in %. Must be set to one of the four following values: 1, 0.1, 0.01 and 0.001.
+	 * @param tau_deg Tilt angle of the linearly polarized electric field vector with respect
+	 *                to the horizontal (degrees). For circular polarization use 45 deg.
+	 * @param Ap_dB Rain attenuation (dB) exceeded for the required percentage of time, p, for
+	 *              the path in question, commonly called co-polar attenuation (CPA). May be estimated
+	 *              using RainAttenuation().
+	 * @return The hydrometeor-induced cross-polarization discrimination, XPDp (dB), not exceeded
+	 *         for p% of the time.
+	 */
+	static double HydrometeorCrossPolDiscrimination(double f_GHz, double theta_deg, double p_percent, double tau_deg, double Ap_dB);
 
 protected:
 	struct LogNormalParams {
