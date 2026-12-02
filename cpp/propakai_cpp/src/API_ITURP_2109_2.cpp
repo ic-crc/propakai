@@ -8,6 +8,7 @@
 
 #include "API_ITURP_2109_2.h"
 #include "ITURP_2109_2.h"
+#include "API_Internal.h"
 
 
 PROPAKAI_API double P2109_2_BuildingEntryLoss(double f_GHz, double probability_percent,

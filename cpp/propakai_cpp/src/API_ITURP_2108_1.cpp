@@ -8,6 +8,7 @@
 
 #include "API_ITURP_2108_1.h"
 #include "ITURP_2108_1.h"
+#include "API_Internal.h"
 
 
 // Compile-time check

@@ -8,6 +8,7 @@
 
 #include "API_ITURP_840_9.h"
 #include "ITURP_840_9.h"
+#include "API_Internal.h"
 
 
 PROPAKAI_API double P840_9_CloudOrFogAttenuation(double f_GHz, double T_K, double rhol_gm3)

@@ -8,6 +8,7 @@
 
 #include "API_ITURP_452_18.h"
 #include "ITURP_452_18.h"
+#include "API_Internal.h"
 
 
 static_assert(static_cast<int>(P452_18_COASTAL_LAND) == static_cast<int>(ITURP_452_18::RadioClimaticZone::COASTAL_LAND));

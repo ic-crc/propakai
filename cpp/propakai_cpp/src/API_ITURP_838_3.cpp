@@ -8,6 +8,7 @@
 
 #include "API_ITURP_838_3.h"
 #include "ITURP_838_3.h"
+#include "API_Internal.h"
 
 
 PROPAKAI_API double P838_3_RainAttenuation(double f_GHz, double R_mmhr, double theta_degrees, double tau_degrees)

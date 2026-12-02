@@ -8,6 +8,7 @@
 
 #include "API_ITURP_1510_1.h"
 #include "ITURP_1510_1.h"
+#include "API_Internal.h"
 
 
 PROPAKAI_API double P1510_1_AnnualMeanSurfaceTemperature(double lat, double lon)

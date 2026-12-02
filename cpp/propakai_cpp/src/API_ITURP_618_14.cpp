@@ -8,6 +8,7 @@
 
 #include "API_ITURP_618_14.h"
 #include "ITURP_618_14.h"
+#include "API_Internal.h"
 
 
 PROPAKAI_API double P618_14_RainAttenuation(double f_GHz, double theta_deg, double p_percent, double lat, double lon, double tau_deg, double hs_km, double R001_mmh)

@@ -8,6 +8,7 @@
 
 #include "API_ITURP_837_8.h"
 #include "ITURP_837_8.h"
+#include "API_Internal.h"
 
 
 PROPAKAI_API double P837_8_AnnualRainfallRate001(double lat, double lon)

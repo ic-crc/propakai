@@ -8,6 +8,7 @@
 
 #include "API_ITURP_839_4.h"
 #include "ITURP_839_4.h"
+#include "API_Internal.h"
 
 
 PROPAKAI_API double P839_4_MeanAnnual0CIsothermHeight(double lat, double lon)

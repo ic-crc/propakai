@@ -9,6 +9,7 @@
 #include "API_ITURP_676_13.h"
 #include "ITURP_676_13.h"
 #include "ITURP_835_6.h"
+#include "API_Internal.h"
 
 
 PROPAKAI_API double P676_13_GaseousAttenuation(double f_GHz, double p_hPa, double T_K, double rho_gm3)

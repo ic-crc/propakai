@@ -33,7 +33,7 @@ PROPAKAI_API double P618_14_CloudAttenuation(double f_GHz, double theta_deg, dou
 PROPAKAI_API double P618_14_TotalAtmosphericAttenuation(
 	double f_GHz, double theta_deg, double p_percent, double lat, double lon, double tau_deg, double d_m,
 	double eta DEFARG(0.5), double hs_km DEFARG(PROPAKAI_AUTO), bool excludeScintillation DEFARG(false), double R001_mmh DEFARG(PROPAKAI_AUTO),
-	double* outAR_dB DEFARG(NULL), double* outAC_dB DEFARG(NULL), double* outAG_dB DEFARG(NULL), double* outAS_dB DEFARG(NULL));
+	double* outAR_dB DEFARG(nullptr), double* outAC_dB DEFARG(nullptr), double* outAG_dB DEFARG(nullptr), double* outAS_dB DEFARG(nullptr));
 PROPAKAI_API double P618_14_HydrometeorCrossPolDiscrimination(double f_GHz, double theta_deg, double p_percent, double tau_deg, double Ap_dB);
 
 #ifdef __cplusplus

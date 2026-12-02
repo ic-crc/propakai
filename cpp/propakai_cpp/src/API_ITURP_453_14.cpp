@@ -8,6 +8,7 @@
 
 #include "API_ITURP_453_14.h"
 #include "ITURP_453_14.h"
+#include "API_Internal.h"
 
 
 PROPAKAI_API double P453_14_MedianAnnualNWet(double lat, double lon)

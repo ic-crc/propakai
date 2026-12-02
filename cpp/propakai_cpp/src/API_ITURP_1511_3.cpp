@@ -8,6 +8,7 @@
 
 #include "API_ITURP_1511_3.h"
 #include "ITURP_1511_3.h"
+#include "API_Internal.h"
 
 
 PROPAKAI_API double P1511_3_TopographicHeight(double lat, double lon)

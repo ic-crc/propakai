@@ -8,6 +8,7 @@
 
 #include "API_ITURP_2145_0.h"
 #include "ITURP_2145_0.h"
+#include "API_Internal.h"
 
 
 PROPAKAI_API double P2145_0_AUTO_CONSTANT()

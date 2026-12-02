@@ -8,6 +8,7 @@
 
 #include "API_Config.h"
 #include "DigitalMap.h"
+#include "API_Internal.h"
 
 
 void SetDigitalMapsBaseDirectory(const char* baseDir)
