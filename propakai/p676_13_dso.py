@@ -112,7 +112,7 @@ def water_vapour_gaseous_attenuation(f_ghz: float, p_hpa: float=1013.25, t_k: fl
 def slant_path_gaseous_attenuation(f_ghz: float, h1_km: float, h2_km: float, phi1_deg: float,
                                    atm: p835_6.ReferenceAtmosphere=
                                        p835_6.ReferenceAtmosphere.MEAN_ANNUAL_GLOBAL,
-                                   rho0_gm3: float=7.5) -> float:
+                                   rho0_gm3: float=7.5) -> tuple[float, float, float]:
     """
     ITU-R P.676-13, Annex 1, Section 2.2.
 
@@ -133,9 +133,14 @@ def slant_path_gaseous_attenuation(f_ghz: float, h1_km: float, h2_km: float, phi
 
     Returns:
         Agas (float): The slant path gaseous attenuation (dB).
+        bending (float): The total atmosphering bending along the path (radians).
+        deltaL (float): The excess atmospheric path length (km).
     """
-    return _p676_13_dso_shared.cdll.P676_13_SlantPathGaseousAttenuation(f_ghz, h1_km, h2_km,
-                                                                phi1_deg, atm.value, rho0_gm3)
+    bending = ct.c_double(0.0)
+    deltaL = ct.c_double(0.0)
+    Agas =  _p676_13_dso_shared.cdll.P676_13_SlantPathGaseousAttenuation(f_ghz, h1_km, h2_km,
+                           phi1_deg, atm.value, rho0_gm3, ct.byref(bending), ct.byref(deltaL))
+    return (Agas, bending.value, deltaL.value)
 
 
 def space_based_station_apparent_elev_angle(he_km: float, hs_km: float, phie_deg: float,
@@ -566,7 +571,7 @@ def _set_args_and_return_ctypes(lib):
     lib.P676_13_WaterVapourGaseousAttenuation.restype = ct.c_double
 
     lib.P676_13_SlantPathGaseousAttenuation.argtypes = [ct.c_double, ct.c_double, ct.c_double,
-                                                        ct.c_double, ct.c_int, ct.c_double]
+        ct.c_double, ct.c_int, ct.c_double, ct.POINTER(ct.c_double), ct.POINTER(ct.c_double)]
     lib.P676_13_SlantPathGaseousAttenuation.restype = ct.c_double
 
     lib.P676_13_SpaceBasedStationApparentElevAngle.argtypes = [ct.c_double, ct.c_double,

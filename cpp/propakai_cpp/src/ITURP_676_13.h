@@ -79,9 +79,12 @@ public:
 	 *            Default value is MEAN_ANNUAL_GLOBAL.
 	 * @param rho0_gm3 (Optional) Ground-level water vapour density (g/m3). Only applies when atm
 	 *                 is set to MEAN_ANNUAL_GLOBAL. Default value is 7.5.
-	 * @return The slant path gaseous attenuation, Agas (dB).
+	 * @return A tuple containing:
+	 *         - Agas: The slant path gaseous attenuation (dB).
+	 *         - bending: The total atmospheric bending along the path (radians).
+	 *         - deltaL: The excess atmospheric path length (km).
 	 */
-	static double SlantPathGaseousAttenuation(double f_GHz, double h1_km, double h2_km, double phi1_deg, Atm atm = Atm::MEAN_ANNUAL_GLOBAL, double rho0_gm3 = 7.5);
+	static std::tuple<double, double, double> SlantPathGaseousAttenuation(double f_GHz, double h1_km, double h2_km, double phi1_deg, Atm atm = Atm::MEAN_ANNUAL_GLOBAL, double rho0_gm3 = 7.5);
 
 	/**
 	 * @brief ITU-R P.676-13, Annex 1, Section 2.2.3.
@@ -359,8 +362,8 @@ protected:
 	static std::pair<int, int> LayerIndices(double h_lower, double h_upper);
 	static double LayerThickness(int i, int i_lower, int i_upper, double h_lower, double h_upper);
 	static double LayerBottomHeight(int i, int i_lower, int i_upper, double h_lower, double h_upper);
-	static double NonNegElevAnglSlantPathGaseousAtt(double f_GHz, double h1_km, double h2_km, double phi1_deg, Atm atm, double rho0_gm3);
-	static double NegElevAnglSlantPathGaseousAtt(double f_GHz, double h1_km, double h2_km, double phi1_deg, Atm atm, double rho0_gm3);
+	static std::tuple<double, double, double> NonNegElevAnglSlantPathGaseousAtt(double f_GHz, double h1_km, double h2_km, double phi1_deg, Atm atm, double rho0_gm3);
+	static std::tuple<double, double, double> NegElevAnglSlantPathGaseousAtt(double f_GHz, double h1_km, double h2_km, double phi1_deg, Atm atm, double rho0_gm3);
 	static double NpOxygen(double f_GHz, double p_hPa, double T_K, double rho_gm3);
 	static double NpWaterVapour(double f_GHz, double p_hPa, double T_K, double rho_gm3);
 	static double TBFunc(double f_GHz, double Tj);
@@ -369,6 +372,8 @@ protected:
 	static double SlantPathStatisticalOxygenGaseousAttHelper(double f_GHz, double theta_deg, double mean_ps_hPa, double mean_Ts_K, double mean_rhows_gm3, double psp_hPa, double Tsp_K, double rhowsp_gm3);
 	static double SlantPathStatisticalWaterVapourGaseousAttHelper(double f_GHz, double theta_deg, double mean_ps_hPa, double mean_Ts_K, double mean_rhows_gm3, double Vsp_kgm2);
 	static double WeibullApproximationHelper(double f_GHz, double theta_deg, double p_percent, double mean_ps_hPa, double mean_Ts_K, double mean_rhows_gm3, double lambda_VS, double k_VS);
+
+	static constexpr double s_RE_KM = 6371.0;
 
 	static constexpr int s_T1_ROW_COUNT = 44;
 	static constexpr int s_T1_COL_COUNT = 7;

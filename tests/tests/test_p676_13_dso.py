@@ -49,20 +49,26 @@ class Test_P676_13_dso(unittest.TestCase):
         xlsx_file = _tu.get_pathname(_tu.ValidationFile.CG_3M3J_13_VALEX_REV830)
 
         df = pd.read_excel(xlsx_file, sheet_name='P.676-13 A_Gas_A1_2.2.1a', header=None)
+        expected_bend_rad = df.iloc[22:23, 26].to_list()[0]
         expected_att_db = df.iloc[22:23, 27].to_list()[0]
-        att_db = p676_13_dso.slant_path_gaseous_attenuation(f_ghz=28, h1_km=0, h2_km=100.01,
-                                                            phi1_deg=30)
+        att_db, bend_rad, _ = p676_13_dso.slant_path_gaseous_attenuation(f_ghz=28, h1_km=0,
+                                                                         h2_km=100.01, phi1_deg=30)
+        self.assertTrue(isclose(bend_rad, expected_bend_rad))
         self.assertTrue(isclose(att_db, expected_att_db))
 
         df = pd.read_excel(xlsx_file, sheet_name='P.676-13 A_Gas_A1_2.2.1b', header=None)
+        expected_bend_rad = df.iloc[23:24, 30].to_list()[0]
         expected_att_db = df.iloc[23:24, 31].to_list()[0]
-        att_db = p676_13_dso.slant_path_gaseous_attenuation(f_ghz=28, h1_km=1.3, h2_km=8,
-                                                            phi1_deg=30)
+        att_db, bend_rad, _ = p676_13_dso.slant_path_gaseous_attenuation(f_ghz=28, h1_km=1.3,
+                                                                         h2_km=8, phi1_deg=30)
+        self.assertTrue(isclose(bend_rad, expected_bend_rad))
         self.assertTrue(isclose(att_db, expected_att_db))
 
+        expected_bend_rad = df.iloc[23:24, 62].to_list()[0]
         expected_att_db = df.iloc[23:24, 63].to_list()[0]
-        att_db = p676_13_dso.slant_path_gaseous_attenuation(f_ghz=28, h1_km=1.3,  h2_km=100,
-                                                            phi1_deg=30)
+        att_db, bend_rad, _ = p676_13_dso.slant_path_gaseous_attenuation(f_ghz=28, h1_km=1.3,
+                                                                         h2_km=100, phi1_deg=30)
+        self.assertTrue(isclose(bend_rad, expected_bend_rad))
         self.assertTrue(isclose(att_db, expected_att_db))
 
 

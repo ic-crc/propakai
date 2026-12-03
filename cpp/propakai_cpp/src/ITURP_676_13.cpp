@@ -16,6 +16,15 @@
 #include "ITURP_2145_0.h"
 #include "ITURP_1511_3.h"
 
+static constexpr double radians(double deg)
+{
+	return deg * (3.14159265358979323846 / 180.0);
+}
+
+static constexpr double degrees(double rad)
+{
+	return rad * (180.0 / 3.14159265358979323846);
+}
 
 double ITURP_676_13::GaseousAttenuation(double f_GHz, double p_hPa/*=1013.25*/, double T_K/*=288.15*/, double rho_gm3/*=7.5*/)
 {
@@ -208,18 +217,19 @@ double ITURP_676_13::LayerBottomHeight(int i, int i_lower, int i_upper, double h
 //      Default value is MEAN_ANNUAL_GLOBAL.
 // rho0_gm3: (Optional) Ground-level water vapour density (g/m3). Only applies when atm
 //           is set to MEAN_ANNUAL_GLOBAL. Default value is 7.5.
-// Returns: The slant path gaseous attenuation, Agas (dB).
-double ITURP_676_13::NonNegElevAnglSlantPathGaseousAtt(double f_GHz, double h1_km, double h2_km, 
-                                                       double phi1_deg, Atm atm, double rho0_gm3)
+// Returns: The slant path gaseous attenuation, Agas (dB),
+//          The total atmosphering bending along the path (radians),
+//          The excess atmospheric path length, deltaL (km).
+std::tuple<double, double, double> ITURP_676_13::NonNegElevAnglSlantPathGaseousAtt(double f_GHz,
+	double h1_km, double h2_km, double phi1_deg, Atm atm, double rho0_gm3)
 {
-	constexpr double PI = 3.14159265358979323846;
-	constexpr double Re = 6371.0;
-
 	double Agas = 0.0;
+	double bending = 0.0;
+	double deltaL = 0.0;
 	double r_1 = 0.0;
 	double n_1 = 0.0;
 	double beta_1_deg = 90.0 - phi1_deg;
-	double sin_beta_1 = std::sin(beta_1_deg * (PI / 180.0));
+	double sin_beta_1 = std::sin(radians(beta_1_deg));
 
 	double h_lower = h1_km;
 	double h_upper = h2_km;
@@ -233,7 +243,7 @@ double ITURP_676_13::NonNegElevAnglSlantPathGaseousAtt(double f_GHz, double h1_k
 		double delta_i = LayerThickness(i, i_lower, i_upper, h_lower, h_upper);
 		double h_i_mid = h_i_bot + (delta_i / 2.0);
 		double n_i = RefractiveIndex(h_i_mid, atm, rho0_gm3);
-		double r_i = Re + h_i_bot;
+		double r_i = s_RE_KM + h_i_bot;
 
 		if (i == i_lower)
 		{
@@ -255,9 +265,25 @@ double ITURP_676_13::NonNegElevAnglSlantPathGaseousAtt(double f_GHz, double h1_k
 		// examples from CG-3M3J-13-ValEx-Rev8.3.0.xlsx use dry pressure
 		double y_i = GaseousAttenuation(f_GHz, Pdry, T, rho);
 		Agas += a_i * y_i;
+
+		//Calculation of the atmospheric bending along the path
+        if (i != i_upper-1)
+		{
+			double h_ip1_bot = h_i_bot + delta_i;
+			double delta_ip1 = LayerThickness(i+1, i_lower, i_upper, h_lower, h_upper);
+			double h_ip1_mid = h_ip1_bot+(delta_ip1 / 2.0);
+			double n_ip1 = RefractiveIndex(h_ip1_mid, atm, rho0_gm3);
+			double r_ip1 = r_i + delta_i;
+			double beta_ip1_rad = std::asin(((n_1 * r_1) / (n_ip1 * r_ip1)) * sin_beta_1);
+			double alpha_i_rad = std::asin(((n_1 * r_1) / (n_i * r_ip1)) * sin_beta_1);
+			bending += beta_ip1_rad - alpha_i_rad; // ITU-R P.676-13, Section 2.2.4 of Annex 1
+		}
+
+		// Calculation of the excess atmospheric path length
+		deltaL += a_i * (n_i - 1.0); // ITU-R P.676-13, Section 2.2.5 of Annex 1
 	}
 
-	return Agas;
+	return {Agas, bending, deltaL};
 }
 
 // ITU-R P.676-13, Annex 1, Section 2.2.2 (Negative apparent elevation angles).
@@ -275,15 +301,14 @@ double ITURP_676_13::NonNegElevAnglSlantPathGaseousAtt(double f_GHz, double h1_k
 //      Default value is MEAN_ANNUAL_GLOBAL.
 // rho0_gm3: (Optional) Ground-level water vapour density (g/m3). Only applies when atm
 //           is set to MEAN_ANNUAL_GLOBAL. Default value is 7.5.
-// Returns: The slant path gaseous attenuation, Agas (dB).
-double ITURP_676_13::NegElevAnglSlantPathGaseousAtt(double f_GHz, double h1_km, double h2_km, 
-                                                    double phi1_deg, Atm atm, double rho0_gm3)
+// Returns: The slant path gaseous attenuation, Agas (dB),
+//          The total atmosphering bending along the path (radians),
+//          The excess atmospheric path length, deltaL (km).
+std::tuple<double, double, double> ITURP_676_13::NegElevAnglSlantPathGaseousAtt(double f_GHz,
+	double h1_km, double h2_km, double phi1_deg, Atm atm, double rho0_gm3)
 {
-	constexpr double PI = 3.14159265358979323846;
-	constexpr double Re = 6371.0;
-
 	double beta_1_deg = 90.0 - phi1_deg;
-	double sin_beta_1 = std::sin(beta_1_deg * (PI / 180.0));
+	double sin_beta_1 = std::sin(radians(beta_1_deg));
 	double n_h1 = RefractiveIndex(h1_km, atm, rho0_gm3);
 
 	double hG_low = 0.0;
@@ -293,7 +318,7 @@ double ITURP_676_13::NegElevAnglSlantPathGaseousAtt(double f_GHz, double h1_km, 
 	for (int iter = 1; iter < 24; ++iter)
 	{
 		double n_hG = RefractiveIndex(hG, atm, rho0_gm3);
-		double gazing_test = (n_hG * (Re + hG)) - (n_h1 * (Re + h1_km) * sin_beta_1);
+		double gazing_test = (n_hG * (s_RE_KM + hG)) - (n_h1 * (s_RE_KM + h1_km) * sin_beta_1);
 		if (gazing_test > 0.0)
 			hG_high = hG;
 		else
@@ -301,14 +326,14 @@ double ITURP_676_13::NegElevAnglSlantPathGaseousAtt(double f_GHz, double h1_km, 
 		hG = ((hG_high - hG_low) / 2.0) + hG_low;
 	}
 
-	double Agas1 = NonNegElevAnglSlantPathGaseousAtt(f_GHz, hG, h1_km, 0.0, atm, rho0_gm3);
-	double Agas2 = NonNegElevAnglSlantPathGaseousAtt(f_GHz, hG, h2_km, 0.0, atm, rho0_gm3);
+	auto [Agas1, bending1, deltaL1] = NonNegElevAnglSlantPathGaseousAtt(f_GHz, hG, h1_km, 0.0, atm, rho0_gm3);
+	auto [Agas2, bending2, deltaL2] = NonNegElevAnglSlantPathGaseousAtt(f_GHz, hG, h2_km, 0.0, atm, rho0_gm3);
 
-	return Agas1 + Agas2;
+	return {Agas1 + Agas2, bending1 + bending2, deltaL1 + deltaL2};
 }
 
-double ITURP_676_13::SlantPathGaseousAttenuation(double f_GHz, double h1_km, double h2_km, 
-                                                 double phi1_deg, Atm atm, double rho0_gm3)
+std::tuple<double, double, double> ITURP_676_13::SlantPathGaseousAttenuation(double f_GHz,
+	double h1_km, double h2_km, double phi1_deg, Atm atm, double rho0_gm3)
 {
 	if (phi1_deg >= 0.0)
 		return NonNegElevAnglSlantPathGaseousAtt(f_GHz, h1_km, h2_km, phi1_deg, atm, rho0_gm3);
@@ -319,16 +344,13 @@ double ITURP_676_13::SlantPathGaseousAttenuation(double f_GHz, double h1_km, dou
 double ITURP_676_13::SpaceBasedStationApparentElevAngle(double he_km, double hs_km, double phie_deg, 
                                                         Atm atm, double rho0_gm3)
 {
-	constexpr double PI = 3.14159265358979323846;
-	constexpr double Re = 6371.0;
-
-	double phie_rad = phie_deg * (PI / 180.0);
-	double rs = Re + hs_km;
+	double phie_rad = radians(phie_deg);
+	double rs = s_RE_KM + hs_km;
 	double ns = RefractiveIndex(hs_km, atm, rho0_gm3);
-	double re = Re + he_km;
+	double re = s_RE_KM + he_km;
 	double ne = RefractiveIndex(he_km, atm, rho0_gm3);
 	double phis_rad = -std::acos(((re * ne) / (rs * ns)) * std::cos(phie_rad));
-	double phis_deg = phis_rad * (180.0 / PI);
+	double phis_deg = degrees(phis_rad);
 
 	return phis_deg;
 }
@@ -336,16 +358,13 @@ double ITURP_676_13::SpaceBasedStationApparentElevAngle(double he_km, double hs_
 double ITURP_676_13::EarthBasedStationApparentElevAngle(double he_km, double hs_km, double phis_deg, 
                                                         Atm atm, double rho0_gm3)
 {
-	constexpr double PI = 3.14159265358979323846;
-	constexpr double Re = 6371.0;
-
-	double phis_rad = phis_deg * (PI / 180.0);
-	double rs = Re + hs_km;
+	double phis_rad = radians(phis_deg);
+	double rs = s_RE_KM + hs_km;
 	double ns = RefractiveIndex(hs_km, atm, rho0_gm3);
-	double re = Re + he_km;
+	double re = s_RE_KM + he_km;
 	double ne = RefractiveIndex(he_km, atm, rho0_gm3);
 	double phie_rad = std::acos(((rs * ns) / (re * ne)) * std::cos(phis_rad));
-	double phie_deg = phie_rad * (180.0 / PI);
+	double phie_deg = degrees(phie_rad);
 
 	return phie_deg;
 }
@@ -457,13 +476,10 @@ double ITURP_676_13::DownwellingMicrowaveBrightnessTemperature(double f_GHz, dou
                                                                double h1_km, double hk_km, 
                                                                Atm atm, double rho0_gm3)
 {
-	constexpr double PI = 3.14159265358979323846;
-	constexpr double Re = 6371.0;
-
 	double r_1 = 0.0;
 	double n_1 = 0.0;
 	double beta_1_deg = 90.0 - phi1_deg;
-	double sin_beta_1 = std::sin(beta_1_deg * (PI / 180.0));
+	double sin_beta_1 = std::sin(radians(beta_1_deg));
 
 	// step 1
 	double TB_dw = TBFunc(f_GHz, 2.73);
@@ -490,7 +506,7 @@ double ITURP_676_13::DownwellingMicrowaveBrightnessTemperature(double f_GHz, dou
 
 		// step 4
 		double n_j = RefractiveIndex(h_j_mid, atm, rho0_gm3);
-		double r_j = Re + h_j_bot;
+		double r_j = s_RE_KM + h_j_bot;
 		if (i == i_lower)
 		{
 			r_1 = r_j;
@@ -527,13 +543,10 @@ double ITURP_676_13::UpwellingMicrowaveBrightnessTemperature(double f_GHz, doubl
 	// as is yields results that are very different than those shown in FIGURE 9. However when using
 	// -1 within the denominator like in eq.(26), results match those in FIGURE 9.
 
-	constexpr double PI = 3.14159265358979323846;
-	constexpr double Re = 6371.0;
-
 	double r_1 = 0.0;
 	double n_1 = 0.0;
 	double beta_1_deg = 90.0 - phi1_deg;
-	double sin_beta_1 = std::sin(beta_1_deg * (PI / 180.0));
+	double sin_beta_1 = std::sin(radians(beta_1_deg));
 
 	// step 1
 	double reflectivity = 1.0 - emissivity;
@@ -561,7 +574,7 @@ double ITURP_676_13::UpwellingMicrowaveBrightnessTemperature(double f_GHz, doubl
 
 		// step 4
 		double n_j = RefractiveIndex(h_j_mid, atm, rho0_gm3);
-		double r_j = Re + h_j_bot;
+		double r_j = s_RE_KM + h_j_bot;
 		if (j == j_lower)
 		{
 			r_1 = r_j;
@@ -669,8 +682,6 @@ std::tuple<double, double, double, double> ITURP_676_13::Part2Coeffs(double f_GH
 double ITURP_676_13::SlantPathInstantOxygenGaseousAtt(double f_GHz, double theta_deg, double ps_hPa, 
                                                       double Ts_K, double rhows_gm3)
 {
-	constexpr double PI = 3.14159265358979323846;
-
 	double es = rhows_gm3 * Ts_K / 216.7;
 	double ps = ps_hPa - es;
 	double yo = DryAirGaseousAttenuation(f_GHz, ps, Ts_K, rhows_gm3);
@@ -679,7 +690,7 @@ double ITURP_676_13::SlantPathInstantOxygenGaseousAtt(double f_GHz, double theta
 	std::tie(ao, bo, co, do_coeff) = Part1Coeffs(f_GHz);
 
 	double ho = ao + bo * Ts_K + co * ps_hPa + do_coeff * rhows_gm3;
-	double Ao = yo * ho / std::sin(theta_deg * (PI / 180.0));
+	double Ao = yo * ho / std::sin(radians(theta_deg));
 
 	return Ao;
 }
@@ -708,8 +719,6 @@ double ITURP_676_13::SlantPathStatisticalOxygenGaseousAttHelper(double f_GHz, do
                                                                 double mean_rhows_gm3, double psp_hPa, 
                                                                 double Tsp_K, double rhowsp_gm3)
 {
-	constexpr double PI = 3.14159265358979323846;
-
 	double m_es = mean_rhows_gm3 * mean_Ts_K / 216.7;
 	double m_ps = mean_ps_hPa - m_es;
 	double yo = DryAirGaseousAttenuation(f_GHz, m_ps, mean_Ts_K, mean_rhows_gm3);
@@ -718,7 +727,7 @@ double ITURP_676_13::SlantPathStatisticalOxygenGaseousAttHelper(double f_GHz, do
 	std::tie(ao, bo, co, do_coeff) = Part1Coeffs(f_GHz);
 
 	double ho = ao + bo * Tsp_K + co * psp_hPa + do_coeff * rhowsp_gm3;
-	double Ao = yo * ho / std::sin(theta_deg * (PI / 180.0));
+	double Ao = yo * ho / std::sin(radians(theta_deg));
 
 	return Ao;
 }
@@ -746,8 +755,6 @@ double ITURP_676_13::SlantPathInstantWaterVapourGaseousAtt1(double f_GHz, double
                                                             double ps_hPa, double Ts_K, 
                                                             double rhows_gm3)
 {
-	constexpr double PI = 3.14159265358979323846;
-
 	double es = rhows_gm3 * Ts_K / 216.7;
 	double ps = ps_hPa - es;
 	double yw = WaterVapourGaseousAttenuation(f_GHz, ps, Ts_K, rhows_gm3);
@@ -757,7 +764,7 @@ double ITURP_676_13::SlantPathInstantWaterVapourGaseousAtt1(double f_GHz, double
 	hw += 5.8905 / (((f_GHz - 183.310087) * (f_GHz - 183.310087)) + 4.9219);
 	hw += 2.9810 / (((f_GHz - 325.152888) * (f_GHz - 325.152888)) + 3.0748);
 
-	double Aw = yw * hw / std::sin(theta_deg * (PI / 180.0));
+	double Aw = yw * hw / std::sin(radians(theta_deg));
 	return Aw;
 }
 
@@ -765,13 +772,11 @@ double ITURP_676_13::SlantPathInstantWaterVapourGaseousAtt2(double f_GHz, double
                                                             double ps_hPa, double Ts_K, 
                                                             double rhows_gm3, double Vs_kgm2)
 {
-	constexpr double PI = 3.14159265358979323846;
-
 	double aV, bV, cV, dV;
 	std::tie(aV, bV, cV, dV) = Part2Coeffs(f_GHz);
 
 	double KV = aV + bV * rhows_gm3 + cV * Ts_K + dV * ps_hPa;
-	double Aw = KV * Vs_kgm2 / std::sin(theta_deg * (PI / 180.0));
+	double Aw = KV * Vs_kgm2 / std::sin(radians(theta_deg));
 
 	return Aw;
 }
@@ -795,13 +800,11 @@ double ITURP_676_13::SlantPathStatisticalWaterVapourGaseousAttHelper(double f_GH
                                                                      double mean_ps_hPa, double mean_Ts_K, 
                                                                      double mean_rhows_gm3, double Vsp_kgm2)
 {
-	constexpr double PI = 3.14159265358979323846;
-
 	double aV, bV, cV, dV;
 	std::tie(aV, bV, cV, dV) = Part2Coeffs(f_GHz);
 
 	double KV = aV + bV * mean_rhows_gm3 + cV * mean_Ts_K + dV * mean_ps_hPa;
-	double Aw = KV * Vsp_kgm2 / std::sin(theta_deg * (PI / 180.0));
+	double Aw = KV * Vsp_kgm2 / std::sin(radians(theta_deg));
 
 	return Aw;
 }
@@ -889,14 +892,12 @@ double ITURP_676_13::WeibullApproximationHelper(double f_GHz, double theta_deg, 
                                                 double mean_ps_hPa, double mean_Ts_K, 
                                                 double mean_rhows_gm3, double lambda_VS, double k_VS)
 {
-	constexpr double PI = 3.14159265358979323846;
-
 	double aV, bV, cV, dV;
 	std::tie(aV, bV, cV, dV) = Part2Coeffs(f_GHz);
 
 	double KV = aV + bV * mean_rhows_gm3 + cV * mean_Ts_K + dV * mean_ps_hPa;
 	double Aw = lambda_VS * KV * std::pow(-std::log(p_percent / 100.0), 1.0 / k_VS) / 
-				std::sin(theta_deg * (PI / 180.0));
+				std::sin(radians(theta_deg));
 
 	return Aw;
 }

@@ -33,11 +33,14 @@ PROPAKAI_API double P676_13_WaterVapourGaseousAttenuation(double f_GHz, double p
 	});
 }
 
-PROPAKAI_API double P676_13_SlantPathGaseousAttenuation(double f_GHz, double h1_km, double h2_km, double phi1_deg, int atm, double rho0_gm3)
+PROPAKAI_API double P676_13_SlantPathGaseousAttenuation(double f_GHz, double h1_km, double h2_km, double phi1_deg, int atm, double rho0_gm3, double* outBending_rad, double* outDeltaL_km)
 {
 	return ExecuteSafely([&]() {
-		return ITURP_676_13::SlantPathGaseousAttenuation(f_GHz, h1_km, h2_km, phi1_deg, static_cast<ITURP_835_6::ReferenceAtmosphere>(atm), rho0_gm3);
-	});
+		const auto [Agas, bending, deltaL] = ITURP_676_13::SlantPathGaseousAttenuation(f_GHz, h1_km, h2_km, phi1_deg, static_cast<ITURP_835_6::ReferenceAtmosphere>(atm), rho0_gm3);
+		if (outBending_rad) *outBending_rad = bending;
+		if (outDeltaL_km) *outDeltaL_km = deltaL;
+		return Agas;
+	}, outBending_rad, outDeltaL_km);
 }
 
 PROPAKAI_API double P676_13_SpaceBasedStationApparentElevAngle(double he_km, double hs_km, double phie_deg, int atm, double rho0_gm3)

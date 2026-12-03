@@ -25,13 +25,13 @@ from propakai import p835_6 as p835
 
 def _zenith_attenuation(f_ghz) -> tuple[float, float]:
     MAGRA = p835.ReferenceAtmosphere.MEAN_ANNUAL_GLOBAL
-    att_std_dB  = p676.slant_path_gaseous_attenuation(f_ghz=f_ghz, h1_km=0, h2_km=100.01,
-                                                      phi1_deg=90, atm=MAGRA, rho0_gm3=7.5)
+    att_std_dB, _, _  = p676.slant_path_gaseous_attenuation(f_ghz=f_ghz, h1_km=0, h2_km=100.01,
+                                                            phi1_deg=90, atm=MAGRA, rho0_gm3=7.5)
 
     # Note: The "peaks" of the dry curve generated here do not perfectly match those from
     # the figure in the recommendation. Not sure what input parameters were used.
-    att_dry_dB = p676.slant_path_gaseous_attenuation(f_ghz=f_ghz, h1_km=0, h2_km=100.01,
-                                                     phi1_deg=90, atm=MAGRA, rho0_gm3=0)
+    att_dry_dB, _, _ = p676.slant_path_gaseous_attenuation(f_ghz=f_ghz, h1_km=0, h2_km=100.01,
+                                                           phi1_deg=90, atm=MAGRA, rho0_gm3=0)
 
     return (att_std_dB, att_dry_dB)
 
