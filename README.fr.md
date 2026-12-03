@@ -159,8 +159,8 @@ nombreuses plateformes. Cependant, l'utilisation d'autres langages de programmat
 être nécessaire afin d'obtenir de meilleures performances d'exécution. PropaKai **permet la
 cohabitation de différentes implémentations d'une même recommandation en Python et en C/C++**, à
 condition d'inclure les liaisons Python appropriées. Par exemple, un module Python implémentant la
-recommandation UIT-R P.2109-2 porterait le nom `p2109_2`, tandis qu'un module nommé `p2109_2_dso`
-indiquerait l'utilisation sous-jacente d'un object partagé dynamique (dynamic shared object, ou
+recommandation UIT-R P.676-13 porterait le nom `p676_13`, tandis qu'un module nommé `p676_13_dso`
+indiquerait l'utilisation sous-jacente d'un objet partagé dynamique (dynamic shared object, ou
 DSO en anglais) d'un langage de programmation compilé. Le ou la programmeur·se peut alors choisir
 d'utiliser l'un ou l'autre, ou bien les deux selon ses besoins.
 
@@ -183,7 +183,7 @@ d'exécution en multithread.
   <details>
   <summary>Notes sur la concurrence en Python : Threads vs. Processus</summary>
 
-  >**CPython Standard (Majorité des utilisateurs):**  
+  >**Implémentations pure Python sur CPython Standard:**  
   >_Dans la version standard de CPython, un mécanisme connu sous le nom de Verrou d'Interpréteur
   Global (GIL) empêche plusieurs threads de s'exécuter sur plus d'un cœur de processeur (CPU) à la
   fois. Par conséquent, le multithreading n'apporte pas de bénéfices pour les tâches intensives en
@@ -192,7 +192,7 @@ d'exécution en multithread.
   fonctionne sans difficulté avec PropaKai, puisque chaque processus dispose de son propre ensemble
   indépendant de variables de module._
   >
-  >**Experimental Free-Threaded CPython (Python 3.13+):**  
+  >**Implémentations pure Python sur le "Experimental Free-Threaded CPython":**  
   >_Depuis Python 3.13, une alternative expérimentale est disponible. Il est maintenant possible
   d'installer une version spéciale de CPython, dite "free-threaded", qui est compilée sans le GIL.
   Il s'agit d'un interpréteur Python distinct. Bien qu'il s'agisse actuellement d'une installation
@@ -200,6 +200,15 @@ d'exécution en multithread.
   mode "free-threaded" devienne la version par défaut à terme. Si vous exécutez PropaKai avec l'une
   de ces versions spécifiques, le multithreading peut apporter des accélérations significatives pour
   les tâches intensives en calcul._
+  >
+  >**Implémentations DSO sur CPython Standard:**  
+  >_Contrairement au code purement Python, les implémentations DSO (les modules `_dso`) ne sont pas
+  limitées par le GIL. Lorsque PropaKai appelle une fonction C/C++ sous-jacente issue d'un fichier
+  .dll, .so ou .dylib, le GIL est relâché pendant toute la durée de l'exécution du code C/C++, puis
+  réacquis à la fin de celle-ci. Par conséquent, l'exécution des implémentations DSO sur threads
+  Python permet d'obtenir un véritable parallélisme multi-cœur. Cela permet de bénéficier
+  d'accélérations significatives pour les tâches intensives en calcul sans subir la surcharge liée
+  au multiprocessing ni avoir besoin d'utiliser des versions expérimentales de Python._
 
 </details>
 

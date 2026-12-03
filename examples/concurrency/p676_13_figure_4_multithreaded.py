@@ -4,7 +4,15 @@
 # Licensed under the MIT License
 # See LICENSE file in the project root for full license text.
 
-"""Calculates values and display FIGURE 4 from ITU-R P.676-13."""
+"""
+Calculates values and displays FIGURE 4 from ITU-R P.676-13.
+
+- Uses a pure Python implementation of P.676-13 (p676_13.py).
+- Either multiprocessing or multithreading may be used for computation.
+- When running pure Python on an interpreter with the Global Interpreter Lock (GIL) 
+  enabled, multithreading will not provide true parallelism for CPU-bound tasks, 
+  whereas multiprocessing will.
+"""
 
 import sys
 from os import cpu_count
