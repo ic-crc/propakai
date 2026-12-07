@@ -15,7 +15,7 @@ extern "C" {
 #endif
 
 PROPAKAI_API double P838_3_RainAttenuation(double f_GHz, double R_mmhr, double theta_degrees, double tau_degrees);
-PROPAKAI_API void   P838_3_Coefficients(double f_GHz, double theta_degrees, double tau_degrees, double* outAlpha, double* outK);
+PROPAKAI_API void   P838_3_Coefficients(double f_GHz, double theta_degrees, double tau_degrees, double* outK, double* outAlpha);
 
 #ifdef __cplusplus
 }

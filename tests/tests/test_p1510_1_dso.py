@@ -4,9 +4,7 @@
 # Licensed under the MIT License
 # See LICENSE file in the project root for full license text.
 """
-Test module for "p1510_1_dso.py".
-NOTE: There is no Python wrapper yet for the C++ class for P.1510-1, but this test class will allow
-us to easily test the C++ implementation.
+Test module for p1510_1_dso.py.
 
 Uses ITU validation examples file CG-3M3J-13-ValEx-Rev8.3.0.xlsx from
 https://www.itu.int/en/ITU-R/study-groups/rsg3/rwp3m/Pages/digprod.aspx (Validation Examples tab)
@@ -18,25 +16,16 @@ import sys
 from os.path import dirname, abspath
 from math import isclose
 import unittest
-import ctypes as ct
 import pandas as pd
-from propakai import p1510_1
+from propakai import p1510_1_dso
 from propakai.geo_catalog import gc_p1510_1
-from propakai import _bin_utils as _bu
 sys.path.insert(0, dirname(abspath(__file__)))
 import _test_utils as _tu
 
 
-class Test_P1510_1(unittest.TestCase):
+class Test_P1510_1_dso(unittest.TestCase):
 
     def test_temperature(self):
-        p1510_1._download_rec_data(warn_if_already_installed=False)
-        lib = _bu.get_dynamic_library('propakai_cpp')
-        lib.P1510_1_AnnualMeanSurfaceTemperature.argtypes = [ct.c_double, ct.c_double]
-        lib.P1510_1_AnnualMeanSurfaceTemperature.restype = ct.c_double
-        lib.P1510_1_MonthlyMeanSurfaceTemperature.argtypes = [ct.c_double, ct.c_double, ct.c_int]
-        lib.P1510_1_MonthlyMeanSurfaceTemperature.restype = ct.c_double
-
         xlsx_file = _tu.get_pathname(_tu.ValidationFile.CG_3M3J_13_VALEX_REV830)
         df = pd.read_excel(xlsx_file, sheet_name='P.1510 Surf_temp', header=None)
         lat_list = df.iloc[23:38, 2].to_list()
@@ -48,34 +37,25 @@ class Test_P1510_1(unittest.TestCase):
         for month, t_list in enumerate(t_lists):
             for lat, lon, expected_t in zip(lat_list, lon_list, t_list):
                 if month == 0:
-                    t = lib.P1510_1_AnnualMeanSurfaceTemperature(lat, lon)
+                    t = p1510_1_dso.mean_surface_temperature(lat, lon)
                 else:
-                    t = lib.P1510_1_MonthlyMeanSurfaceTemperature(lat, lon, month)
+                    t = p1510_1_dso.mean_surface_temperature(lat, lon, month)
                 self.assertTrue(isclose(t, expected_t))
 
 
     def test_temperature_against_geocatalog(self):
-        p1510_1._download_rec_data(warn_if_already_installed=False)
-        lib = _bu.get_dynamic_library('propakai_cpp')
-        lib.P1510_1_AnnualMeanSurfaceTemperature.argtypes = [ct.c_double, ct.c_double]
-        lib.P1510_1_AnnualMeanSurfaceTemperature.restype = ct.c_double
-        lib.P1510_1_MonthlyMeanSurfaceTemperature.argtypes = [ct.c_double, ct.c_double, ct.c_int]
-        lib.P1510_1_MonthlyMeanSurfaceTemperature.restype = ct.c_double
-
         locations = [(0,0), (45,-75), (-45,-75), (45,75), (-45,75)]
         months = [None, 1, 6, 12]
         for location in locations:
             for month in months:
                 lat = location[0]
                 lon = location[1]
+                t = p1510_1_dso.mean_surface_temperature(lat, lon, month)
                 if month is None:
-                    t = lib.P1510_1_AnnualMeanSurfaceTemperature(lat, lon)
                     expected_t =  gc_p1510_1.annual_mean_surface_temperature(lat, lon)
                 else:
-                    t = lib.P1510_1_MonthlyMeanSurfaceTemperature(lat, lon, month)
                     expected_t =  gc_p1510_1.monthly_mean_surface_temperature(lat, lon, month)
                 self.assertTrue(isclose(t, expected_t))
-
 
 
 if __name__ == '__main__':

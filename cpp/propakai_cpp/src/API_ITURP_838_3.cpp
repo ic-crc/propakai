@@ -18,11 +18,11 @@ PROPAKAI_API double P838_3_RainAttenuation(double f_GHz, double R_mmhr, double t
 	});
 }
 
-PROPAKAI_API void P838_3_Coefficients(double f_GHz, double theta_degrees, double tau_degrees, double* outAlpha, double* outK)
+PROPAKAI_API void P838_3_Coefficients(double f_GHz, double theta_degrees, double tau_degrees, double* outK, double* outAlpha)
 {
 	return ExecuteSafelyVoid([&]() {
-		const auto [alpha, k] = ITURP_838_3::Coefficients(f_GHz, theta_degrees, tau_degrees);
-		if (outAlpha) *outAlpha = alpha;
-		if (outK) *outK = k;
-	}, outAlpha, outK);
+		const ITURP_838_3::Coeffs coeffs = ITURP_838_3::Coefficients(f_GHz, theta_degrees, tau_degrees);
+		if (outK) *outK = coeffs.k;
+		if (outAlpha) *outAlpha = coeffs.alpha;
+	}, outK, outAlpha);
 }

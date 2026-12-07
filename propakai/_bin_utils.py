@@ -22,7 +22,8 @@ __all__ = ['OperatingSystem',
            'PythonBitArchitecture',
            'ProcessorArchitecture',
            'get_dynamic_library',
-           'cleanup']
+           'cleanup',
+           'keep_gil']
 
 
 class OperatingSystem(Enum):
@@ -219,6 +220,42 @@ def cleanup(skip_prompt: bool=True) -> None:
             print('Cleanup skipped.')
     else:
         print('No cleanup required.')
+
+
+def keep_gil(lib: ctypes.CDLL, func) -> None:
+    """
+    Rebinds a ctypes CDLL function so that it does NOT release Python's Global Interpreter Lock
+    (GIL) when called.
+
+    By default, functions loaded via `ctypes.CDLL` release the GIL before calling the underlying
+    C/C++ function and re-acquire it upon return. For very fast C/C++ functions (e.g., executing
+    in less than a few microseconds), releasing and re-acquiring the GIL adds unnecessary single-
+    threaded overhead and causes severe lock-contention (thrashing) when called frequently across
+    multiple Python threads.
+
+    Note:
+        This function must be called *after* `func.argtypes` and `func.restype` have already been
+        set on `func`.
+
+    Args:
+        lib (ctypes.CDLL): The loaded shared library instance that owns `func`.
+        func (ctypes._FuncPtr): The ctypes function object (with `argtypes` and `restype` already
+            configured) to rebind on `lib`.
+
+    Example:
+        ```python
+        lib = _bin_utils.get_dynamic_library('propakai_cpp')
+        lib.P1510_1_AnnualMeanSurfaceTemperature.argtypes = [ct.c_double, ct.c_double]
+        lib.P1510_1_AnnualMeanSurfaceTemperature.restype = ct.c_double
+        keep_gil(lib, lib.P1510_1_AnnualMeanSurfaceTemperature)
+        ```
+    """
+    argtypes = func.argtypes or ()
+    setattr(
+        lib,
+        func.__name__,
+        ctypes.PYFUNCTYPE(func.restype, *argtypes)((func.__name__, lib)),
+    )
 
 
 _bin_utils_shared = {

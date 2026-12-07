@@ -6,11 +6,6 @@
 
 """Implementation of ITU-R P.1510-1.
 
-P.1510 : Mean surface temperature.
-
-https://www.itu.int/rec/R-REC-P.1510/en
-
-
 Quote: Standard & Citation
     If you use this module in technical reports or academic research, please cite this software
     package along with the underlying ITU-R standard:
