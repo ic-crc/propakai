@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <vector>
 #include <stdexcept>
+#include <tuple>
 
 
 const DigitalMap ITURP_452_18::s_DN50_map("p1812_8/DN50.TXT", 90.0, -1.5, 121, 0.0, +1.5, 241, InterpolationType::Bilinear);
@@ -86,7 +87,7 @@ double Lb; // Lbc: final basic transmission loss not exceeded for p% time (dB)
 			dcr_km = Dcr(n, rcz, lops);
 	}
 	LongestContinuousLand(dn, n, rcz, lops, dtm, dlm);
-    ITURP_2001_6::GreatCircleIntermediatePoint(latt, lont, latr, lonr, dn/2.0, centreLat, centreLon);
+    std::tie(centreLat, centreLon) = ITURP_2001_6::IntermediatePathPoint(latt, lont, latr, lonr, dn/2.0);
 	B0 = B0Calc(centreLat, dtm, dlm);
 
 	if( worstMonth )

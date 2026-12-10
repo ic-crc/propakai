@@ -15,6 +15,7 @@ const cpp_sources = &.{
     "src/API_ITURP_1510_1.cpp",
     "src/API_ITURP_1511_3.cpp",
     "src/API_ITURP_1812_8.cpp",
+    "src/API_ITURP_2001_6.cpp",
     "src/API_ITURP_2108_1.cpp",
     "src/API_ITURP_2109_2.cpp",
     "src/API_ITURP_2145_0.cpp",

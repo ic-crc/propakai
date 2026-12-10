@@ -82,7 +82,7 @@ double DigitalMap::GetValue(double latitude, double longitude) const
 	switch (m_interpType)
 	{
 		case InterpolationType::NearestNeighbor:
-			throw std::logic_error("Nearest Neighbor interpolation is not implemented yet.");
+			return ITURP_1144_13::SquareGridNearestNeighborInterpolation(m_data, m_numRows, m_numCols, r, c);
 		case InterpolationType::Bilinear:
 			return ITURP_1144_13::SquareGridBilinearInterpolation(m_data, m_numRows, m_numCols, r, c);
 		case InterpolationType::Bicubic:

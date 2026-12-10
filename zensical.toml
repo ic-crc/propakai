@@ -58,6 +58,7 @@ nav = [
       { "p1812_8" = "api_reference/p1812_8.md" },
       { "p1812_8_dso" = "api_reference/p1812_8_dso.md" },
       { "p2001_6" = "api_reference/p2001_6.md" },
+      { "p2001_6_dso" = "api_reference/p2001_6_dso.md" },
       { "p2108_1" = "api_reference/p2108_1.md" },
       { "p2108_1_dso" = "api_reference/p2108_1_dso.md" },
       { "p2109_2" = "api_reference/p2109_2.md" },

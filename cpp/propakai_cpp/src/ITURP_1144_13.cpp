@@ -16,6 +16,27 @@
 #include <charconv>
 
 
+double ITURP_1144_13::SquareGridNearestNeighborInterpolation(const std::vector<double>& digitalMapVect, std::size_t numRows, std::size_t rowSize, double r, double c)
+{
+	if (numRows < 1 || rowSize < 1)
+		throw std::invalid_argument("Nearest neighbor interpolation requires grid dimensions of at least 1x1.");
+
+	if (digitalMapVect.size() != (numRows * rowSize))
+		throw std::invalid_argument("Digital map vector size does not match the specified grid dimensions.");
+
+	// std::isfinite returns false if the value is NaN or +/- Infinity
+	if (!std::isfinite(r) || !std::isfinite(c))
+		throw std::invalid_argument("Interpolation coordinates (r, c) must be finite numbers.");
+
+	const double maxR = static_cast<double>(numRows-1);
+	const double maxC = static_cast<double>(rowSize-1);
+
+	const std::size_t R = static_cast<std::size_t>(std::clamp(std::round(r), 0.0, maxR));
+	const std::size_t C = static_cast<std::size_t>(std::clamp(std::round(c), 0.0, maxC));
+
+    return digitalMapVect[R*rowSize + C];
+}
+
 // Bi-linear interpolation as documented in ITU-R P.1144-13, Annex 1, section 1b
 double ITURP_1144_13::SquareGridBilinearInterpolation(const std::vector<double>& digitalMapVect, std::size_t numRows, std::size_t rowSize, double r, double c)
 {

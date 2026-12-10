@@ -14,6 +14,7 @@
 #include "ITURP_1144_13.h"
 #include <cmath>
 #include <stdexcept>
+#include <tuple>
 
 
 const DigitalMap ITURP_1812_8::s_DN50_map("p1812_8/DN50.TXT", 90.0, -1.5, 121, 0.0, +1.5, 241, InterpolationType::Bilinear);
@@ -79,7 +80,7 @@ double Lb; // Lb: basic transmission loss not exceeded for p% time and pL% locat
 	hts = h_mamsl[0] + htg_m;
 	hrs = h_mamsl[n-1] + hrg_m;
 	dn = d_km[n-1];
-	ITURP_2001_6::GreatCircleIntermediatePoint(latt, lont, latr, lonr, dn/2.0, centreLat, centreLon);
+	std::tie(centreLat, centreLon) = ITURP_2001_6::IntermediatePathPoint(latt, lont, latr, lonr, dn/2.0);
 	LongestContinuousLand(dn, n, rcz, lops, dtm, dlm);
 	B0 = B0Calc(centreLat, dtm, dlm);
 	if( IsAUTO(deltaN) )

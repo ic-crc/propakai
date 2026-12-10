@@ -16,6 +16,7 @@ class ITURP_1144_13
 {
 public:
 	static void InitDigitalMap(std::vector<double>& digitalMapVect, std::size_t expectedSize, const std::filesystem::path& filePath);
+	static double SquareGridNearestNeighborInterpolation(const std::vector<double>& digitalMapVect, std::size_t numRows, std::size_t rowSize, double r, double c);
 	static double SquareGridBilinearInterpolation(const std::vector<double>& digitalMapVect, std::size_t numRows, std::size_t rowSize, double r, double c);
 	static double SquareGridBicubicInterpolation(const std::vector<double>& digitalMapVect, std::size_t numRows, std::size_t rowSize, double r, double c);
 
