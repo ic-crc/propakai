@@ -28,9 +28,9 @@ typedef enum {
 	P2108_1_DENSE_URBAN        = 5
 } P2108_1_ClutterCategory;
 
-PROPAKAI_API double P2108_1_HeightGainTerminalCorrection(double f_GHz, double h_m, int clut, double R_m DEFARG(0.0), double ws_m DEFARG(27.0));
-PROPAKAI_API double P2108_1_TerrestrialPathClutterLoss(double f_GHz, double distance_km, double location_percent);
-PROPAKAI_API double P2108_1_EarthSpaceClutterLoss(double f_GHz, double theta_deg, double location_percent);
+PROPAKAI_API double P2108_1_HeightGainTerminalCorrection(double f_GHz, double h_m, int clut, double R_m DEFARG(PROPAKAI_AUTO), double ws_m DEFARG(27.0));
+PROPAKAI_API double P2108_1_TerrestrialPathClutterLoss(double f_GHz, double d_km, double p_percent);
+PROPAKAI_API double P2108_1_EarthSpaceClutterLoss(double f_GHz, double theta_deg, double p_percent);
 
 #ifdef __cplusplus
 }

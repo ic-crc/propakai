@@ -30,6 +30,7 @@ class ValidationFileGroup(enum.Enum):
     P452_18_VALIDATION_PROFILES = 3
     P1546_6_VALIDATION_PROFILES = 4
     P2001_6_VALIDATION_PROFILES = 5
+    P2108_2_VALIDATION_EXAMPLES = 6
 
 
 def get_pathname(file: ValidationFile) -> str:
@@ -124,6 +125,19 @@ def get_pathnames(file_group: ValidationFileGroup) -> list[str]:
         pathnames = _get_pathnames(target_dir, 'csv')
         if len(pathnames) == 0:
             url = 'https://www.itu.int/en/ITU-R/study-groups/rsg3/rwp3m/Software%20Products/P_2001_6.zip'
+            zip_pathname = _du.download(url, target_dir)
+            pathnames = _du.extract_dirs(zip_pathname, ['validation_examples'],
+                                         create_dirs=False,
+                                         delete_zip_archive=True)
+            _du.print_notice()
+            return pathnames
+        return pathnames
+
+    elif file_group is ValidationFileGroup.P2108_2_VALIDATION_EXAMPLES:
+        target_dir = os.path.join(script_dir, 'validation_data', 'itu_proprietary', 'p2108_2')
+        pathnames = _get_pathnames(target_dir, 'csv')
+        if len(pathnames) == 0:
+            url = 'https://www.itu.int/en/ITU-R/study-groups/rsg3/rwp3m/Software%20Products/R23-WP3K-C-0251%21N14-P1%21ZIP-E.zip'
             zip_pathname = _du.download(url, target_dir)
             pathnames = _du.extract_dirs(zip_pathname, ['validation_examples'],
                                          create_dirs=False,

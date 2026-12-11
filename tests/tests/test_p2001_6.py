@@ -172,8 +172,6 @@ class Test_P2001_6(unittest.TestCase):
                                 profile.tx_lon, profile.rx_lat, profile.rx_lon, htg_m, hrg_m,
                                 gt_dbi, gr_dbi, vpol, profile.d_km, profile.h_mamsl, profile.z)
 
-                        expected_Lb = float(row['Lb'])
-
                         self.assertTrue(isclose(Lb, expected_Lb))
 
 

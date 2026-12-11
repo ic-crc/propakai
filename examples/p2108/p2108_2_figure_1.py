@@ -4,15 +4,15 @@
 # Licensed under the MIT License
 # See LICENSE file in the project root for full license text.
 
-"""Calculates values and display FIGURE 1 from ITU-R P.2108-1."""
+"""Calculates values and display FIGURE 1 from ITU-R P.2108-2."""
 
 import matplotlib.pyplot as plt
 import numpy as np
-from propakai import p2108_1 as p2108
+from propakai import p2108_2 as p2108
 
 
 def figure_1() -> None:
-    """Calculates values and display FIGURE 1 from ITU-R P.2108-1."""
+    """Calculates values and display FIGURE 1 from ITU-R P.2108-2."""
     dists = [*np.arange(0.25, 2+0.01, 0.05), *range(2, 10+1, 1), *range(10, 100+1, 1)]
     freqs = [1,2,4,8,16,32,67]
     losses = [[],[],[],[],[],[],[]]
