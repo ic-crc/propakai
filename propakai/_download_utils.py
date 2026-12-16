@@ -12,6 +12,7 @@ see https://www.itu.int/en/Pages/copyright.aspx
 """
 
 import os
+import sys
 import urllib.error
 import urllib.request
 import urllib.parse
@@ -67,20 +68,41 @@ def download(url: str, directory: str, filename:str|None=None, print_notice:bool
             raise ValueError('Refusing download: URL path is missing or invalid.')
         return url
 
-    def print_download_summary(show_notice) -> None:
+    def _supports_box_chars() -> bool:
+        """Check if sys.stdout can encode Unicode box-drawing characters."""
+        encoding = getattr(sys.stdout, "encoding", None) or "ascii"
+        try:
+            "├─└".encode(encoding)
+            return True
+        except (UnicodeEncodeError, LookupError):
+            return False
+
+    def _print_download_summary(show_notice) -> None:
         YELLOW = "\033[93m"
-        GRAY = "\033[90m"  # Muted gray for tree lines and legal text
+        GRAY = "\033[90m"
         RESET = "\033[0m"
+
+        # Use Unicode if supported, otherwise fall back to safe ASCII
+        if _supports_box_chars():
+            branch, last_branch = "├─", "└─"
+        else:
+            branch, last_branch = "|-", "`-"
+
         summary = (
-            f'\n{YELLOW}[PropaKai Download]{RESET}\n'
-            f'  {GRAY}├─{RESET} URL:    {url}\n'
-            f'  {GRAY}├─{RESET} Dest:   {directory}'
+            f"\n{YELLOW}[PropaKai Download]{RESET}\n"
+            f"  {GRAY}{branch}{RESET} URL:    {url}\n"
+            f"  {GRAY}{branch if show_notice else last_branch}{RESET} Dest:  "
+            f" {directory}"
         )
         if show_notice:
-            summary += ('\n'
-                f'  {GRAY}└─{RESET} Notice: {GRAY}Data files obtained from the International Telecommunication Union{RESET}\n'
-                f'             {GRAY}website (www.itu.int) are for personal use only. These files are{RESET}\n'
-                f'             {GRAY}not redistributable without the explicit consent of the ITU.{RESET}'
+            summary += (
+                "\n"
+                f"  {GRAY}{last_branch}{RESET} Notice: {GRAY}Data files obtained"
+                f" from the International Telecommunication Union{RESET}\n"
+                f"             {GRAY}website (www.itu.int) are for personal use"
+                f" only. These files are{RESET}\n"
+                f"             {GRAY}not redistributable without the explicit"
+                f" consent of the ITU.{RESET}"
             )
         tqdm.write(summary)
 
@@ -89,7 +111,7 @@ def download(url: str, directory: str, filename:str|None=None, print_notice:bool
         if filename is None:
             filename = os.path.basename(url)
         pathname = os.path.join(directory, filename)
-        print_download_summary(show_notice)
+        _print_download_summary(show_notice)
         url = _validate_url(url)
         with (
             urllib.request.urlopen(url) as response,
