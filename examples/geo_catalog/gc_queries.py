@@ -30,6 +30,7 @@ from propakai.geo_catalog import gc_p1853_2
 from propakai.geo_catalog import gc_p2001_6
 from propakai.geo_catalog import gc_p2145_0
 from propakai.geo_catalog import gc_p2148_0
+from propakai.geo_catalog import gc_idwm
 
 
 if __name__ == '__main__':
@@ -167,5 +168,8 @@ if __name__ == '__main__':
 
     print('\nP.2148-0')
     print(f'  W: {gc_p2148_0.average_annual_wind_speed(lat, lon, p):.3f} m/s')
+
+    print('\nIDWM')
+    print(f'  Climatic zone: {gc_idwm.radio_climatic_zone4(lat, lon)}')
 
     print('')

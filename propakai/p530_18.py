@@ -572,7 +572,6 @@ def _download_rec_data() -> None:
             url = 'https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.530-18-202109-S!!ZIP-E.zip'
             zip_pathname = _du.download(url, full_path_data_dir)
             _du.extract_files(zip_pathname, filenames, create_dirs=True, delete_zip_archive=True)
-            _du.print_notice()
         else:
             _du.print_already_installed(full_path_data_dir, filenames)
 

@@ -269,7 +269,6 @@ def _download_rec_data(warn_if_already_installed: bool=True) -> None:
                                               create_dirs=True, delete_zip_archive=True)[0]
             _du.extract_files(zip_pathname3, ['EGM2008.txt'], create_dirs=True,
                               delete_zip_archive=True)
-            _du.print_notice()
         elif warn_if_already_installed:
             _du.print_already_installed(full_path_data_dir, filenames)
 

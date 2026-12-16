@@ -80,7 +80,6 @@ def get_pathnames(file_group: ValidationFileGroup) -> list[str]:
             zip_pathname = _du.download(url, target_dir)
             pathnames = _du.extract_dirs(zip_pathname, ['Data Tables'], create_dirs=False,
                                          delete_zip_archive=True)
-            _du.print_notice()
             return pathnames
         return pathnames
 
@@ -92,7 +91,6 @@ def get_pathnames(file_group: ValidationFileGroup) -> list[str]:
             zip_pathname = _du.download(url, target_dir)
             pathnames = _du.extract_dirs(zip_pathname, ['validation_profiles'], create_dirs=False,
                                          delete_zip_archive=True)
-            _du.print_notice()
             return pathnames
         return pathnames
 
@@ -104,7 +102,6 @@ def get_pathnames(file_group: ValidationFileGroup) -> list[str]:
             zip_pathname = _du.download(url, target_dir)
             pathnames = _du.extract_dirs(zip_pathname, ['profiles', 'results'], create_dirs=False,
                                          delete_zip_archive=True)
-            _du.print_notice()
             return pathnames
         return pathnames
 
@@ -116,7 +113,6 @@ def get_pathnames(file_group: ValidationFileGroup) -> list[str]:
             zip_pathname = _du.download(url, target_dir)
             pathnames = _du.extract_dirs(zip_pathname, ['validation_profiles'], create_dirs=False,
                                          delete_zip_archive=True)
-            _du.print_notice()
             return pathnames
         return pathnames
 
@@ -129,7 +125,6 @@ def get_pathnames(file_group: ValidationFileGroup) -> list[str]:
             pathnames = _du.extract_dirs(zip_pathname, ['validation_examples'],
                                          create_dirs=False,
                                          delete_zip_archive=True)
-            _du.print_notice()
             return pathnames
         return pathnames
 
@@ -142,7 +137,6 @@ def get_pathnames(file_group: ValidationFileGroup) -> list[str]:
             pathnames = _du.extract_dirs(zip_pathname, ['validation_examples'],
                                          create_dirs=False,
                                          delete_zip_archive=True)
-            _du.print_notice()
             return pathnames
         return pathnames
 
@@ -168,9 +162,7 @@ def _download_file(url: str, directory: str, overwrite: bool=False, print_itu_no
     #filename = urllib.parse.unquote(filename)
     pathname = os.path.join(directory, filename)
     if overwrite is True or os.path.exists(pathname) is False:
-        new_pathname = _du.download(url, directory)
-        if print_itu_notice is True:
-            _du.print_notice()
+        new_pathname = _du.download(url, directory, None, print_itu_notice)
         return new_pathname
     return pathname
 

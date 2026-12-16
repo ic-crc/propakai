@@ -382,7 +382,6 @@ def _download_map(map_id: MapId) -> str:
     with lock:
         if _du.files_all_exist(full_path_data_dir, [filename]) is False:
             _du.download(_get_map_url(map_id), full_path_data_dir, filename, False)
-            _du.print_notice()
     return join(full_path_data_dir, filename)
 
 

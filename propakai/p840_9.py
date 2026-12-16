@@ -315,7 +315,6 @@ def _download_annual_rec_data(warn_if_already_installed: bool=True) -> None:
                 'R-REC-P.840Part01-0-202308-I!!ZIP-E.zip'
             zip_pathname = _du.download(url, full_path_annual_data_dir)
             _du.extract_all(zip_pathname, delete_zip_archive=True)
-            _du.print_notice()
         elif warn_if_already_installed:
             _du.print_already_installed(full_path_annual_data_dir, filenames)
 
@@ -326,7 +325,6 @@ def _download_annual_rec_data(warn_if_already_installed: bool=True) -> None:
                 'R-REC-P.840Part14-0-202308-I!!ZIP-E.zip'
             zip_pathname = _du.download(url, full_path_annual_data_dir)
             _du.extract_all(zip_pathname, delete_zip_archive=True)
-            _du.print_notice()
         elif warn_if_already_installed:
             _du.print_already_installed(full_path_annual_data_dir, filenames)
 
@@ -354,7 +352,6 @@ def _download_monthly_rec_data(month: int, warn_if_already_installed: bool=True)
                 f'R-REC-P.840Part{part_num_str}-0-202308-I!!ZIP-E.zip'
             zip_pathname = _du.download(url, full_path_monthly_data_dir)
             _du.extract_all(zip_pathname, delete_zip_archive=True)
-            _du.print_notice()
         elif warn_if_already_installed:
             _du.print_already_installed(full_path_monthly_data_dir, filenames)
 

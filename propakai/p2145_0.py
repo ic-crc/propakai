@@ -670,7 +670,6 @@ def _download_annual_rec_data(warn_if_already_installed: bool=True) -> None:
                                 create_dirs=True, delete_zip_archive=True)
             for zip_pathname in zip_pathname_list:
                 _du.extract_all(zip_pathname, delete_zip_archive=True, create_new_dir=True)
-            _du.print_notice()
         elif warn_if_already_installed:
             _du.print_already_installed(p_dir, p_filenames)
             _du.print_already_installed(rho_dir, rho_filenames)
@@ -688,7 +687,6 @@ def _download_annual_rec_data(warn_if_already_installed: bool=True) -> None:
             zip_pathname2 = _du.extract_files(zip_pathname1, ['Weibull_Annual.zip'],
                                               create_dirs=True, delete_zip_archive=True)[0]
             _du.extract_all(zip_pathname2, delete_zip_archive=True, create_new_dir=True)
-            _du.print_notice()
         elif warn_if_already_installed:
             _du.print_already_installed(weibull_dir, weibull_filenames)
 
@@ -739,7 +737,6 @@ def _download_monthly_rec_data(month: int, warn_if_already_installed: bool=True)
                                                    create_dirs=True, delete_zip_archive=True)
             for zip_pathname in zip_pathname_list:
                 _du.extract_all(zip_pathname, delete_zip_archive=True, create_new_dir=True)
-            _du.print_notice()
         elif warn_if_already_installed:
             _du.print_already_installed(p_dir, p_filenames)
             _du.print_already_installed(rho_dir, rho_filenames)

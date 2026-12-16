@@ -12,17 +12,16 @@ see https://www.itu.int/en/Pages/copyright.aspx
 """
 
 import os
-import sys
 import urllib.error
 import urllib.request
 import urllib.parse
 from zipfile import ZipFile
 import shutil
 from platformdirs import user_data_dir
+from tqdm import tqdm
 
 
 __all__ = ['install_dir',
-           'print_notice',
            'download',
            'extract_all',
            'extract_files',
@@ -41,30 +40,7 @@ def install_dir() -> str:
     return install_directory
 
 
-def print_notice() -> None:
-    """
-    Prints notice to the console as requested by the ITU when downloading files from their website.
-    See https://www.itu.int/en/Pages/copyright.aspx
-    """
-    print('\nNOTICE:\n  Data files obtained from the International Telecommunication Union ' \
-          'website\n  (www.itu.int) are for personal use only. These files are not ' \
-          'redistributable\n  without the explicit consent of the ITU.\n', flush=True)
-
-
-def _handle_progress(block_num: int, block_size: int, total_size: int) -> object|None:
-    """Updates the progress bar during downloads."""
-    bar_length = 33
-    progress = 0
-    if total_size > 0:
-        progress = min(1, block_num*block_size/total_size)
-    block = int(bar_length*progress)
-    hashes = '#'*block + '-'*(bar_length-block)
-    text = f'\r[{hashes}] {progress*100:.1f}% of {total_size/1E6:.2f} MB  '
-    sys.stdout.write(text)
-    sys.stdout.flush()
-
-
-def download(url: str, directory: str, filename:str|None=None, show_progress: bool=True) -> str:
+def download(url: str, directory: str, filename:str|None=None, print_notice:bool=True) -> str:
     """
     Downloads the file at the specified URL into the specified directory, displaying a progress bar
     in the console window during the download process.
@@ -74,7 +50,8 @@ def download(url: str, directory: str, filename:str|None=None, show_progress: bo
         directory (str): The local directory where the file should be saved.
         filename (str|None, optional): If specified, the name of the file to be created locally in
             the speficied directory, otherwise the filename is extracted from the provided URL.
-        show_progress (bool, optional): Whether to show a progress bar. Default is True.
+        print_notice (bool, optional): Whether to print a notice as requested by the ITU when
+            downloading files from their website. See https://www.itu.int/en/Pages/copyright.aspx
 
     Returns:
         str: Full path to the downloaded file.
@@ -90,29 +67,57 @@ def download(url: str, directory: str, filename:str|None=None, show_progress: bo
             raise ValueError('Refusing download: URL path is missing or invalid.')
         return url
 
-    def _download(url, directory, filename, show_progress) -> str:
+    def print_download_summary(show_notice) -> None:
+        YELLOW = "\033[93m"
+        GRAY = "\033[90m"  # Muted gray for tree lines and legal text
+        RESET = "\033[0m"
+        summary = (
+            f'\n{YELLOW}[PropaKai Download]{RESET}\n'
+            f'  {GRAY}├─{RESET} URL:    {url}\n'
+            f'  {GRAY}├─{RESET} Dest:   {directory}'
+        )
+        if show_notice:
+            summary += ('\n'
+                f'  {GRAY}└─{RESET} Notice: {GRAY}Data files obtained from the International Telecommunication Union{RESET}\n'
+                f'             {GRAY}website (www.itu.int) are for personal use only. These files are{RESET}\n'
+                f'             {GRAY}not redistributable without the explicit consent of the ITU.{RESET}'
+            )
+        tqdm.write(summary)
+
+    def _download(url, directory, filename, show_notice) -> str:
         os.makedirs(directory, exist_ok=True)
         if filename is None:
             filename = os.path.basename(url)
         pathname = os.path.join(directory, filename)
-        print(f'\ndownloading {url}', flush=True)
-        if show_progress is True:
-            _handle_progress(0, 0, 0)
-            reporthook = _handle_progress
-        else:
-            reporthook = None
+        print_download_summary(show_notice)
         url = _validate_url(url)
-        new_pathname, _ = urllib.request.urlretrieve(url, pathname, reporthook)
-        print('')
-        return new_pathname
+        with (
+            urllib.request.urlopen(url) as response,
+            open(pathname, 'wb') as raw_file,
+        ):
+            total_size = int(response.info().get('Content-Length', 0))
+            with tqdm.wrapattr(
+                raw_file,
+                'write',
+                miniters=1,
+                total=total_size,
+                desc=filename,
+                leave=True,
+                ascii=" ━",
+                colour="green",
+                disable=None,  # Auto-hides if piped to a log file
+                ncols=100
+            ) as out_file:
+                shutil.copyfileobj(response, out_file)
+        return pathname
 
     try:
-        return _download(url, directory, filename, show_progress)
+        return _download(url, directory, filename, print_notice)
     except urllib.error.URLError:
         # recommendation version may have been superseded
         if url.find('-I!!ZIP') != -1:
             url = url.replace('-I!!ZIP', '-S!!ZIP')
-            return _download(url, directory, filename, show_progress)
+            return _download(url, directory, filename, print_notice)
         else:
             raise
 
@@ -133,11 +138,11 @@ def extract_all(zip_pathname: str, delete_zip_archive: bool, create_new_dir: boo
         zip_filename_no_ext, _ = os.path.splitext(zip_filename)
         output_dir = os.path.join(output_dir, zip_filename_no_ext)
         os.makedirs(output_dir, exist_ok=True)
-    print(f'extracting all from "{zip_filename}" into "{os.path.realpath(output_dir)}"')
+    #tqdm.write(f'extracting all from "{zip_filename}" into "{os.path.realpath(output_dir)}"')
     with ZipFile(zip_pathname, 'r') as z_obj:
         z_obj.extractall(path=output_dir)
     if delete_zip_archive:
-        print(f'deleting {zip_pathname}')
+        #tqdm.write(f'deleting {zip_pathname}')
         os.remove(zip_pathname)
 
 
@@ -246,13 +251,13 @@ def _extract_specific_files(zip_pathname: str, internal_pathnames: list[str], cr
         list[str]: List of extracted filenames with full paths.
     """
     extracted_pathnames = []
-    zip_filename = os.path.basename(zip_pathname)
+    #zip_filename = os.path.basename(zip_pathname)
     extract_directory = os.path.dirname(zip_pathname)
     with ZipFile(zip_pathname, 'r') as z_obj:
         for z_item in internal_pathnames:
             item_filename = os.path.basename(z_item)
-            print(f'extracting "{item_filename}" from "{zip_filename}" into ' \
-                  f'"{os.path.realpath(extract_directory)}"')
+            #tqdm.write(f'Extracting "{item_filename}" from "{zip_filename}" into ' \
+            #           f'"{os.path.realpath(extract_directory)}"')
             if create_dirs:
                 extracted_pathnames.append(z_obj.extract(member=z_item, path=extract_directory))
             else:
@@ -261,7 +266,7 @@ def _extract_specific_files(zip_pathname: str, internal_pathnames: list[str], cr
                     target.write(source.read())
                     extracted_pathnames.append(target_path)
     if delete_zip_archive:
-        print(f'deleting "{os.path.realpath(zip_pathname)}"')
+        #tqdm.write(f'Deleting "{os.path.realpath(zip_pathname)}"')
         os.remove(zip_pathname)
     return extracted_pathnames
 
@@ -297,7 +302,7 @@ def print_already_installed(directory: str, filenames: list[str]) -> None:
     for filename in filenames:
         pathname = os.path.join(directory, filename)
         pathname = os.path.realpath(pathname)
-        print(f'already installed: {pathname}')
+        tqdm.write(f'Already installed: {pathname}')
 
 
 def _get_lockfiles_directory() -> str:

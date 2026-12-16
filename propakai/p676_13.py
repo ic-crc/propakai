@@ -1300,7 +1300,6 @@ def _download_rec_data(warn_if_already_installed: bool=True) -> None:
             _du.download(url, full_path_data_dir)
             url = 'https://www.itu.int/dms_pub/itu-r/oth/11/01/R11010000020002TXTM.txt'
             _du.download(url, full_path_data_dir)
-            _du.print_notice()
         elif warn_if_already_installed:
             _du.print_already_installed(full_path_data_dir, filenames)
 

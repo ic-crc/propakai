@@ -1003,7 +1003,6 @@ def _download_rec_data() -> None:
             url = r'https://www.itu.int/en/ITU-R/study-groups/rsg3/rwp3m/Software%20Products/' \
                   r'Tabulated%20field%20strength%20values.xls'
             _du.download(url, full_path_data_dir)
-            _du.print_notice()
         else:
             _du.print_already_installed(full_path_data_dir, filenames)
 

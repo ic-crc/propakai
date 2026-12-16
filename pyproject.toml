@@ -9,7 +9,7 @@ description = "Cohesive Python package for implementations of ITU-R P. recommend
 requires-python = ">=3.10"
 
 # Minimal core dependencies required for using recommendation implementations:
-dependencies = ["filelock", "platformdirs", "xlrd"]
+dependencies = ["filelock", "platformdirs", "tqdm", "xlrd"]
 
 # For full propakai package functionality (incl. geo_catalog & extras sub-packages):
 optional-dependencies.full = ["geopandas", "shapely", "rasterio", "pyproj", "pyshp", "osmnx",

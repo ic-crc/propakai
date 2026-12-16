@@ -91,7 +91,6 @@ def _download_rec_data(warn_if_already_installed: bool=True) -> None:
             zip_pathname3 = _du.extract_files(zip_pathname2, ['P.453_NWET_Maps_Annual.zip'],
                                               create_dirs=True, delete_zip_archive=True)[0]
             _du.extract_files(zip_pathname3, filenames, create_dirs=True, delete_zip_archive=True)
-            _du.print_notice()
         elif warn_if_already_installed:
             _du.print_already_installed(full_path_data_dir, filenames)
 
