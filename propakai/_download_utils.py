@@ -77,7 +77,7 @@ def download(url: str, directory: str, filename:str|None=None, print_notice:bool
         except (UnicodeEncodeError, LookupError):
             return False
 
-    def _print_download_summary(show_notice) -> None:
+    def _print_download_summary(url, directory, show_notice) -> None:
         YELLOW = "\033[93m"
         GRAY = "\033[90m"
         RESET = "\033[0m"
@@ -106,12 +106,13 @@ def download(url: str, directory: str, filename:str|None=None, print_notice:bool
             )
         tqdm.write(summary)
 
+
     def _download(url, directory, filename, show_notice) -> str:
         os.makedirs(directory, exist_ok=True)
         if filename is None:
             filename = os.path.basename(url)
         pathname = os.path.join(directory, filename)
-        _print_download_summary(show_notice)
+        _print_download_summary(url, directory, show_notice)
         url = _validate_url(url)
         with (
             urllib.request.urlopen(url) as response,
@@ -135,13 +136,12 @@ def download(url: str, directory: str, filename:str|None=None, print_notice:bool
 
     try:
         return _download(url, directory, filename, print_notice)
-    except urllib.error.URLError:
-        # recommendation version may have been superseded
-        if url.find('-I!!ZIP') != -1:
-            url = url.replace('-I!!ZIP', '-S!!ZIP')
-            return _download(url, directory, filename, print_notice)
-        else:
-            raise
+    except urllib.error.HTTPError as e:
+        # Only try the superseded URL if the file was explicitly "Not Found" (404)
+        if e.code == 404 and '-I!!ZIP' in url:
+            alt_url = url.replace('-I!!ZIP', '-S!!ZIP')
+            return _download(alt_url, directory, filename, print_notice)
+        raise
 
 
 def extract_all(zip_pathname: str, delete_zip_archive: bool, create_new_dir: bool=False) -> None:
