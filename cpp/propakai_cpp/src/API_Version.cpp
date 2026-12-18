@@ -13,5 +13,5 @@
 // May be different than the Python package version number.
 const char* Version()
 {
-	return "1.0.0"; 
+	return "2.0.0"; 
 }
